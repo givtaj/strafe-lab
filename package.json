@@ -1,0 +1,10 @@
+{
+  "name": "strafe-lab",
+  "private": true,
+  "type": "module",
+  "engines": { "node": ">=20" },
+  "scripts": {
+    "dev": "node server.js",
+    "test": "node --test"
+  }
+}

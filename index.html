@@ -1,0 +1,53 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Strafe Lab · Sunwell</title>
+  <link rel="icon" href="data:,">
+  <link rel="stylesheet" href="style.css">
+  <script type="module" src="src/main.js"></script>
+</head>
+<body>
+  <canvas id="world" aria-label="Sunwell, a first-person movement course" aria-describedby="controls"></canvas>
+  <main>
+    <header>
+      <h1><svg viewBox="0 0 42 28" aria-hidden="true"><path d="M12 1h8L9 27H1zm11 0h8L20 27h-8zm11 0h8L31 27h-8z"/></svg>STRAFE<span>LAB</span></h1>
+      <p>01 <b>/</b> SUNWELL</p>
+    </header>
+    <section class="clock" aria-label="Run time">
+      <div id="timer">00:00<span>.000</span></div>
+      <div id="progress"><i></i><i></i><i></i></div>
+    </section>
+    <aside id="telemetry">
+      <h2><i></i> Telemetry <kbd>H</kbd></h2>
+      <dl>
+        <dt>pos</dt><dd id="pos"></dd>
+        <dt>vel</dt><dd id="vel"></dd>
+        <dt>frame</dt><dd id="frame"></dd>
+        <dt>tick</dt><dd id="tick"></dd>
+      </dl>
+    </aside>
+    <div class="reticle" aria-hidden="true"></div>
+    <div class="prompt" id="prompt">
+      <strong id="action"></strong>
+      <div id="hint"></div>
+    </div>
+    <section class="speed" aria-label="Horizontal speed">
+      <h2 id="state">Grounded</h2>
+      <span id="speed">0.00</span> <small>m/s</small>
+      <div class="track"><div id="bar"></div></div>
+    </section>
+    <section class="target" aria-label="Next gate">
+      <svg viewBox="0 0 40 40"><circle cx="20" cy="20" r="19"/><path id="arrow" d="M20 6 31 31 20 25 9 31Z"/></svg>
+      <div><h2 id="goal">Gate 01</h2><span id="distance"></span></div>
+    </section>
+    <footer id="controls">
+      <span><kbd>WASD</kbd> Move</span><span><kbd>Space</kbd> Jump</span>
+      <span><kbd>R</kbd> Reset</span><span><kbd>Esc</kbd> Pause</span>
+    </footer>
+  </main>
+  <p id="error" role="alert" hidden></p>
+  <noscript>JavaScript and WebGL 2 are required to run this course.</noscript>
+</body>
+</html>
