@@ -1,0 +1,238 @@
+/* The match uses the same scene, controls and split layout as M5. */
+:root { --bot: #ffaf54; --ghost: #d3b6ff }
+body { grid-template-columns: minmax(0,1fr) clamp(342px,27vw,414px) }
+#me, #wait, #mix { color: var(--signal) }
+#peer, #count, .remote h2 { color: var(--cyan) }
+.bot, .route h2, #target { color: var(--bot) }
+.ghost, #baseline { color: var(--ghost) }
+.bot strong::before { content: '◆' }
+.ghost strong::before { content: '◇' }
+.coordinates strong, .axes span:first-child { width: 10ch }
+.coordinates .gap { color: var(--muted) }
+#positions { gap: 10px }
+#radar { width: clamp(155px,17cqw,208px) }
+#guide { max-width: 355px }
+#coach { font-size: 14px }
+#waiting {
+  position: absolute; top: 46%; left: 50%; transform: translate(-50%,-50%);
+  width: min(90%,355px); padding: 20px; background: #05131ded;
+  border-top: 3px solid var(--signal); box-shadow: 0 8px 24px #04151c66;
+}
+#notice { color: var(--signal); font-size: 15px }
+#waiting p { margin: 8px 0 12px }
+#retry { width: 100% }
+#progress { background: #041621a6; padding: 6px 12px }
+#progress #gate { font-size: 19px }
+#inspector { display: flex; flex-direction: column; padding-block: clamp(10px,1.9vh,22px) }
+#inspector > * { flex: 0 0 auto }
+#rejoin { padding: 3px; background: none; font: inherit; color: var(--cyan); text-transform: uppercase }
+#rejoin:hover { color: white; text-decoration: underline }
+#status::before { content: ''; display: inline-block; border-radius: 50%; width: 7px; height: 7px; margin-right: 7px; background: var(--amber) }
+.online #status::before { background: var(--signal); box-shadow: 0 0 9px #dcff4077 }
+#open { color: #14211f; background: var(--signal); padding: 7px 10px; font-size: 13px; font-weight: bold }
+#open:hover { background: white }
+.heading { margin: 6px 0 11px; min-height: 31px }
+h1 { margin: 0; font-size: clamp(22px,1.82vw,28px) }
+#count { font: bold 13px var(--mono) }
+.roster { background: var(--dark); border-radius: 3px }
+.roster > div {
+  padding: 8px; border-left: 3px solid; display: grid;
+  grid-template-columns: 1fr auto 7.6ch; align-items: center; gap: 6px; font: 12px var(--mono);
+}
+.roster > div + div { border-top: 1px solid var(--line) }
+.roster span { color: #e4ecf2 }
+.roster b { text-align: right }
+#inspector .tools, .route .pair { margin-top: 8px }
+#inspector .conditions, .panel {
+  border-top: 1px solid var(--line);
+  padding-top: clamp(10px,1.55vh,18px);
+  margin-top: clamp(10px,1.65vh,20px);
+}
+.panel .detail { margin-top: 12px }
+#inspector .modes { grid-template-columns: 1fr 1.24fr .76fr }
+#smooth[aria-pressed=true] { background: var(--cyan) }
+#split[aria-pressed=true] { background: var(--amber) }
+#drill[aria-pressed=true], #ghost[aria-pressed=true] { color: var(--ghost); border-color: #9c76c9; background: #392d49 }
+.panel h2 { font-size: 11px }
+.panel .row b { font: bold 12px var(--mono) }
+#gap { color: #d7e8f4 }
+#correction { color: var(--coral) }
+.caption { margin-top: 3px }
+#rail { width: 100%; height: clamp(37px,5.7vh,62px); display: block; margin-top: 6px; background: var(--dark) }
+.remote label { margin-left: auto; font-size: 12px; color: var(--muted) }
+#buffer { font: bold 12px var(--mono); background: #183541; border: 1px solid #395968; color: #fff; padding: 4px; cursor: pointer }
+#buffer:disabled { opacity: .5 }
+#inspect { display: flex; align-items: center; font: 12px var(--mono); color: var(--cyan); gap: 7px; padding-block: 4px }
+#interval, #holds { color: var(--cyan) }
+#interval { white-space: nowrap }
+#mix[data-held=true] { color: var(--coral) }
+.trace-label { margin: 9px 0 4px; font-size: 11px; color: var(--muted) }
+#inspector #track { font: bold 11px var(--mono); padding: 3px 6px; color: var(--cyan) }
+#track:disabled { background: transparent; padding-left: 0; opacity: 1 }
+.legend::before { content: ''; display: inline-block; vertical-align: middle; margin-right: 5px; width: 14px; height: 2px; background: var(--amber) }
+.legend + .legend::before { background: var(--cyan) }
+#motion { display: block; width: 100%; height: clamp(42px,calc(100vh - 750px),105px); background: var(--dark) }
+#math { color: var(--cyan); font: bold 12px var(--mono); text-align: center; padding: 9px 0; background: var(--dark) }
+.inspecting .trace-label span { display: none }
+.inspecting .trace-label::after { content: 'Position between snapshots'; color: var(--muted) }
+#travel { color: var(--bot) }
+#plans, .route .ids { font-size: 11px }
+#local-mode, #remote-mode { white-space: nowrap }
+#predicted-view h2 span { color: var(--cyan) }
+#predicted-view h2 span::before { content: '· '; color: var(--muted) }
+#predicted-view h2 { border-image: linear-gradient(90deg, var(--signal), var(--cyan)) 1 }
+#inspector .sources { padding-top: 11px; margin-top: auto }
+@media (max-height: 980px) {
+  #inspector .conditions, .panel { margin-top: 9px; padding-top: 9px }
+  #inspector button { padding-block: 5px }
+  #inspector #rejoin { padding-block: 1px }
+  .roster > div { padding: 6px 8px }
+  .heading { margin: 4px 0 8px }
+  #inspector .sources { padding-top: 7px }
+  .panel .detail { margin-top: 8px }
+  .secondary { margin: 5px 0 7px }
+  #rtt { margin: 5px 0 4px }
+}
+@media (max-height: 810px) {
+  #inspector .conditions, .panel { margin-top: 7px; padding-top: 7px }
+  #inspector .tools, .route .pair { margin-top: 5px }
+  #inspector button { padding-block: 4px }
+  #inspector .detail { margin-top: 6px }
+  #rail { margin-top: 4px; height: 33px }
+  .heading { margin: 4px 0 6px }
+  h1 { font-size: 21px }
+  #rtt { margin: 2px 0 }
+  .trace-label { margin-block: 4px 3px }
+  #motion { height: clamp(34px,calc(100vh - 664px),86px) }
+}
+@media (max-height: 705px) {
+  #inspector .conditions, .panel { margin-top: 5px; padding-top: 5px }
+  .roster > div { padding: 4px 6px }
+  .heading { margin-block: 2px 4px }
+  .secondary { margin-block: 4px }
+  #inspector .ids { margin-top: 1px }
+  #rail { height: 30px }
+  #motion { height: 40px }
+}
+@media (min-width: 746px) and (max-height: 744px) {
+  .inspecting #inspector .conditions, .inspecting .panel { padding-top: 5px; margin-top: 5px }
+  .inspecting #math { padding-block: 5px }
+  .inspecting #inspector { padding-block: 8px }
+}
+@media (min-width: 746px) and (max-height: 680px) {
+  #inspector { padding-block: 7px }
+  #inspector .conditions, .panel { margin-block-start: 4px; padding-block-start: 4px }
+  #inspector .sources { padding-top: 5px }
+  #inspector button { padding-block: 3px }
+  #inspector .roster > div { padding: 3px 6px }
+  .heading { margin-block: 2px 3px; min-height: 24px }
+  #open { padding-block: 4px }
+  #inspector #rtt { margin: 0 }
+  #inspector .detail { margin-top: 4px }
+  #inspector #rail { margin-top: 2px }
+  #inspector .caption { margin-top: 1px }
+  .inspecting #inspector .conditions, .inspecting .panel { padding-top: 4px; margin-top: 4px }
+}
+@media (max-width: 970px) {
+  body { grid-template-columns: minmax(0,1fr) 307px }
+  #inspector { padding-inline: 12px }
+  #inspector button, #open { font-size: 12px }
+  #inspector #rejoin { font-size: 11px }
+  #open { padding: 6px 8px }
+  #inspector .ids { font-size: 11px }
+  #plans, .route .ids { font-size: 10.5px }
+  #inspector h1 { font-size: 20px }
+}
+@media (max-width: 745px) {
+  body { grid-template-columns: 1fr; grid-template-rows: max(288px,54dvh) minmax(0,1fr) }
+  #inspector > * { width: 100% }
+  #inspector .tools { margin: 6px auto 0 }
+  #inspector .conditions { grid-area: auto }
+  .inspecting #inspector .panel:has(#rail) { order: -1; margin: 0 auto 10px; border-top: none; padding-top: 0 }
+}
+@media (min-width: 590px) and (max-width: 745px) {
+  #inspector { display: grid; grid-template-columns: 1fr 1fr; gap: 0 16px; grid-template-rows: auto auto auto auto auto 1fr }
+  #inspector .panel:has(.modes) { grid-area: 1 / 2 / 4 / 3; margin-top: 0; padding-top: 0; border-top: none }
+  #inspector .panel:has(#rail) { grid-area: 4 / 2 / 6 / 3 }
+  #inspector .route { grid-area: 6 / 2 }
+  #inspector .conditions { grid-area: 5 / 1 / 7 / 2 }
+  #inspector .sources { grid-area: 7 / 1 / 8 / 3 }
+  #rail { height: 40px }
+  #motion { height: 44px }
+  .roster > div { padding: 5px 6px }
+}
+@container (max-width: 820px) {
+  #radar { width: 140px }
+  #coach { font-size: 13px }
+  #positions { gap: 6px }
+}
+@container (max-width: 710px) {
+  #guide { max-width: 250px }
+  #radar { width: 128px }
+}
+@container (max-aspect-ratio: 9/10) or (max-height: 630px) {
+  #positions { flex-direction: row }
+}
+@container (max-width: 525px) {
+  #progress { padding: 3px 6px }
+  #progress #gate { font-size: 16px }
+  #score { font-size: 10px }
+  #pause strong, #pause button { font-size: 11px; padding: 8px }
+  .pane h2 { padding-inline: 6px }
+}
+@container (max-width: 420px) or (max-height: 525px) {
+  #radar { width: min(104px,25cqw) }
+  #positions { padding: 5px }
+  #progress { padding: 2px 4px }
+  #progress #gate { font-size: 14px }
+  .gap { display: none !important }
+}
+@container (max-aspect-ratio: 9/10) and (max-height: 680px) {
+  #positions { padding-block: 4px }
+  #positions .gap { display: none }
+}
+@container (max-width: 369px) {
+  .split .pane h2 { padding-inline: 4px; letter-spacing: 0 }
+  .split .pane h2 span { margin-left: 3px }
+}
+#height, #received-height {
+  display: block; margin-top: 3px; font: bold 12px var(--mono);
+  text-transform: none; letter-spacing: 0; color: var(--cyan);
+}
+#received-height { color: var(--amber) }
+#change-map { color: #87efff }
+.updraft #guide { border-color: #5ae9ff }
+.updraft #gate { font-size: 17px }
+.updraft #progress { background: #070e20d9 }
+#route-cue {
+  position: absolute; top: calc(50% + 28px); left: 50%; transform: translateX(-50%);
+  white-space: nowrap; background: #051224e8; color: #e2fbff;
+  padding: 6px 10px; font: bold 12px var(--mono); border-bottom: 2px solid #5ae9ff;
+}
+#route-key { color: #77f2ff; margin-right: 8px; padding: 2px 4px }
+#route-key:empty { display: none }
+#route-cue:has(#route-key:empty) { border-color: var(--amber); color: var(--amber) }
+#route-cue.jump { background: var(--signal); border-color: white; color: #081d26 }
+#route-cue.jump #route-key { color: #081d26; border-color: #081d26 }
+.clean #route-cue { display: none }
+@container (max-height: 480px) or (max-width: 470px) {
+  #route-cue { font-size: 10px; top: calc(50% + 10px); padding: 4px 5px }
+}
+.split.stacked #route-cue { top: auto; bottom: calc(50% + 12px) }
+@container (max-height: 540px) {
+  .updraft .split.stacked #received-view h2 {
+    position: absolute; bottom: 8px; left: 50%; transform: translateX(-50%);
+    margin: 0; padding-block: 4px;
+  }
+}
+@container (max-height: 380px) {
+  .split #route-cue { top: auto; bottom: calc(50% + 12px) }
+}
+@container (max-width: 368px) {
+  .split:not(.stacked) #route-cue { font-size: 9px }
+  .split:not(.stacked) #route-key { margin-right: 4px }
+}
+@container (max-width: 530px) {
+  #height, #received-height { font-size: 10px; margin: 0 }
+  .updraft #progress #gate { font-size: 13px }
+}

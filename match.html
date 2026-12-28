@@ -1,0 +1,139 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="referrer" content="no-referrer">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self' data:; worker-src 'self'; connect-src 'none'; base-uri 'none'; form-action 'none'">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Two runners · Strafe Lab</title>
+  <link rel="icon" href="data:,">
+  <link rel="stylesheet" href="prediction.css">
+  <link rel="stylesheet" href="match.css">
+  <script type="module" src="src/match.js"></script>
+</head>
+<body>
+  <main id="field">
+    <canvas id="world" aria-label="Sunwell multiplayer race" aria-describedby="controls"></canvas>
+    <div id="overlay">
+      <header>
+        <div class="brand"><svg viewBox="0 0 42 28" aria-hidden="true"><path d="M12 1h8L9 27H1zm11 0h8L20 27h-8zm11 0h8L31 27h-8z"/></svg>STRAFE<span>LAB</span><a href="guide.html">Guide</a></div>
+        <nav><a href="./">Sunwell</a><a id="change-map" href="match.html?map=updraft">Updraft ↗</a><a href="prediction.html">M5 Prediction</a></nav>
+      </header>
+      <section id="progress" aria-label="Your server time">
+        <h2 id="gate">Gate 01</h2>
+        <span id="score">0.000 s</span>
+        <small id="height" hidden></small>
+      </section>
+      <div id="panes">
+        <div class="pane" id="received-view" hidden>
+          <h2>Latest <span>20 Hz</span><small id="received-height" hidden></small></h2><i></i>
+        </div>
+        <div class="pane" id="predicted-view">
+          <h2><b id="local-mode">Predicted</b><span id="remote-mode">Smooth</span></h2><i></i>
+          <div id="route-cue" hidden><kbd id="route-key"></kbd><span id="route-action"></span></div>
+        </div>
+      </div>
+      <div id="pause" hidden>
+        <strong id="reason">Inspecting · server live</strong>
+        <button id="resume"><kbd>F</kbd> Resume</button>
+      </div>
+      <div id="readouts">
+        <section id="positions" aria-label="Positions on the course">
+          <canvas id="radar" width="424" height="288" role="img" aria-label="Top view. North is up. Hollow circles mark the latest snapshot."></canvas>
+          <div class="coordinates">
+            <div class="axes"><span>Runner</span><span>X</span><span>Z</span></div>
+            <div class="predicted"><strong id="local-name">You</strong><span id="local-pos"></span></div>
+            <div class="server"><strong id="peer-name">Partner</strong><span id="peer-pos"></span></div>
+            <div class="bot"><strong>Bot</strong><span id="bot-pos"></span></div>
+            <div class="ghost" id="ghost-row" hidden><strong>Ghost</strong><span id="ghost-pos"></span></div>
+            <div class="gap"><span>○ Latest snapshot</span></div>
+          </div>
+        </section>
+        <section id="guide">
+          <h2 id="coach-title">Connect two tabs</h2>
+          <p id="coach">Move with WASD, hold Shift to run and drag to look. Press V to compare the same race in two views.</p>
+        </section>
+      </div>
+      <footer id="controls">
+        <span><kbd>WASD</kbd> Walk</span><span><kbd>Shift</kbd> Run</span><span><kbd>Space</kbd> Jump</span>
+        <span><kbd>Esc</kbd> Release</span><span><kbd>R</kbd> Restart</span><span><kbd>H</kbd> HUD</span>
+      </footer>
+    </div>
+    <div id="waiting" role="status">
+      <h2 id="notice">Connecting</h2>
+      <p id="explain">Starting the race in this browser.</p>
+      <button id="retry">Retry</button>
+    </div>
+  </main>
+
+  <aside id="inspector" aria-label="Local match">
+    <div class="subhead"><span id="room-name">M6 / Sunwell</span><button id="rejoin" title="Reconnect to the browser worker"><b id="status">Connecting</b> ↻</button></div>
+    <div class="row heading">
+      <h1 id="map-title">Two runners</h1>
+      <a id="open" href="match.html" target="_blank" rel="noopener">Open tab 2 ↗</a>
+      <span id="count" hidden>2 / 2 + Bot</span>
+    </div>
+    <div class="roster" aria-label="Server results">
+      <div id="me"><strong id="you">You</strong><span id="your-time"></span><b id="your-lag"></b></div>
+      <div id="peer"><strong id="other">Partner</strong><span id="their-time">Waiting</span><b id="their-lag"></b></div>
+    </div>
+    <div class="pair tools">
+      <button id="drill" aria-pressed="false" title="Loop a practice strafe for your partner. Press again to return to the start."><kbd>T</kbd> Loop my strafe</button>
+      <button id="freeze" aria-pressed="false" title="Freeze your view while the server keeps running"><kbd>F</kbd> Inspect</button>
+    </div>
+
+    <section class="conditions" aria-label="Network conditions for this player">
+      <div class="row"><label for="rtt">Added round trip</label><output id="delay" for="rtt">200 ms</output></div>
+      <input id="rtt" type="range" min="0" max="600" step="50" value="200" aria-label="Added round trip in milliseconds">
+      <div id="presets" role="group" aria-label="Lag presets, keys 1 to 5">
+        <button>0</button><button>100</button><button>200</button><button>400</button><button>600</button>
+      </div>
+      <div class="row secondary"><span id="one-way">100 ms each way</span><span><kbd>1–5</kbd> Presets</span><span><kbd>[</kbd> <kbd>]</kbd> ±50 ms</span></div>
+      <div class="pair">
+        <button id="jitter" aria-pressed="false" title="Vary return time by up to 50 ms"><kbd>J</kbd> Jitter ±50 ms</button>
+        <button id="loss" aria-pressed="false" title="Discard every fifth outgoing snapshot"><kbd>L</kbd> Loss 20%</button>
+      </div>
+    </section>
+    <section class="panel">
+      <div class="modes" role="group" aria-label="View controls">
+        <button id="predict" aria-pressed="true" title="Predict your own movement"><kbd>P</kbd> Predict</button>
+        <button id="smooth" aria-pressed="true" title="Interpolate the other player and bot"><kbd>I</kbd> Interpolate</button>
+        <button id="split" aria-pressed="false" title="Compare with the last received snapshot"><kbd>V</kbd> Split</button>
+      </div>
+      <div class="row detail"><h2 id="commands-title" title="Skipped inputs were superseded after a stall or a delay change">Your inputs</h2><b id="wait" title="Time from sampling the last acknowledged command until its snapshot arrived">Ack —</b></div>
+      <div class="row ids"><span id="input">Input #0</span><span id="ack">Ack #0</span><span id="pending">0 pending</span></div>
+      <div class="row caption"><span id="gap" title="Predicted vs confirmed distance">Gap 0.00 m</span><span id="correction" title="Position change after restoring and replaying inputs">Correction 0.00 m</span></div>
+    </section>
+    <section class="panel">
+      <div class="row remote"><h2>Partner + bot</h2><label for="buffer" title="C cycles the target playback delay"><kbd>C</kbd> Buffer</label>
+        <select id="buffer"><option value="50">50 ms</option><option value="100" selected>100 ms</option><option value="150">150 ms</option><option value="200">200 ms</option></select>
+      </div>
+      <canvas id="rail" width="620" height="86" aria-label="Received snapshots, interpolation endpoints and the time being displayed" role="img"></canvas>
+      <div id="inspect" hidden>
+        <label for="scrub">Replay</label>
+        <input id="scrub" type="range" min="0" max="1" step=".1">
+        <span id="offset"></span>
+      </div>
+      <div class="row ids"><span id="interval" title="Pair of server ticks used to place the remote runners">—</span><b id="mix">Buffering</b></div>
+      <div class="row caption"><span id="loss-count">0 lost · 0 stale</span><span id="holds" title="Times playback ran out of new snapshots">0 holds</span></div>
+      <div class="row trace-label">
+        <button id="track" title="X switches between the bot and the other player">Bot X ⇄</button>
+        <span class="legend">Latest</span><span class="legend">Drawn</span><span>2 s</span>
+      </div>
+      <canvas id="motion" width="620" height="122" role="img" aria-label="Horizontal position in metres over the past two seconds. Latest steps with snapshots. Drawn follows the displayed runner."></canvas>
+      <div id="math" hidden></div>
+    </section>
+    <section class="panel route">
+      <div class="row"><h2>Bot route</h2><b id="target">West → East</b></div>
+      <div class="row ids"><span id="travel">Last —</span><span id="baseline">Ghost —</span><span id="plans">0 replans</span></div>
+      <div class="pair">
+        <button id="block" aria-pressed="false" title="Block the direct route for the bot only, in both tabs"><kbd>B</kbd> <span id="block-label">Close shortcut</span></button>
+        <button id="ghost" aria-pressed="false" title="Compare the bot with a recording of its open route"><kbd>G</kbd> Show ghost</button>
+      </div>
+    </section>
+    <p class="sources"><a href="learn.html#latency">Latency</a> · Quake III · <a href="https://github.com/id-Software/Quake-III-Arena/blob/master/code/cgame/cg_ents.c#L657-L682" target="_blank" rel="noopener noreferrer">Interpolation ↗</a> · <a id="world-source" href="https://github.com/id-Software/Quake-III-Arena/blob/master/code/botlib/be_aas_route.c#L1719-L1727" target="_blank" rel="noopener noreferrer">Routing ↗</a></p>
+  </aside>
+  <p id="error" role="alert" hidden></p>
+  <noscript>JavaScript and WebGL 2 are required to run this experiment.</noscript>
+</body>
+</html>

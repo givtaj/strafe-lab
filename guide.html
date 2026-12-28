@@ -1,0 +1,77 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="referrer" content="no-referrer">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self' data:; worker-src 'self'; connect-src 'none'; base-uri 'none'; form-action 'none'">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Lab guide · Strafe Lab</title>
+  <link rel="icon" href="data:,">
+  <link rel="stylesheet" href="guide.css">
+  <script type="module" src="src/guide.js"></script>
+</head>
+<body>
+  <header>
+    <div class="brand"><svg viewBox="0 0 42 28" aria-hidden="true"><path d="M12 1h8L9 27H1zm11 0h8L20 27h-8zm11 0h8L31 27h-8z"/></svg>STRAFE<span>LAB</span></div>
+    <span class="label">Lab guide</span>
+    <a class="play" href="./">Play Sunwell <span aria-hidden="true">↗</span></a>
+  </header>
+  <main>
+    <section class="intro" aria-labelledby="title">
+      <div>
+        <h1 id="title">How classic<br>shooters work<span>.</span></h1>
+        <p>Compare Quake, Half-Life, Counter-Strike 1.6 and Quake&nbsp;III&nbsp;Arena. Explore sightlines, air control, lag, match rules and bots in five original teaching models.</p>
+        <a class="start" href="learn.html">Compare the games <span aria-hidden="true">→</span></a>
+      </div>
+      <figure hidden>
+        <div class="pair">
+          <div><canvas width="640" height="320" aria-hidden="true"></canvas><div class="caption"><strong></strong><span></span></div></div>
+          <div><canvas width="640" height="320" aria-hidden="true"></canvas><div class="caption"><strong></strong><span></span></div></div>
+        </div>
+        <figcaption>
+          <label for="offset">Strafe</label>
+          <input type="range" id="offset" aria-describedby="instruction">
+          <output for="offset"></output>
+        </figcaption>
+        <p id="instruction">Drag or use A and D. When does each doorway hide the diamond’s centre?</p>
+      </figure>
+    </section>
+    <div class="labs">
+      <section aria-labelledby="solo">
+        <h2 id="solo">In one tab <span>Browser models</span></h2>
+        <a class="experiment" href="./">
+          <b>01</b><div><strong>Sunwell</strong>Press B and run at the wall. Watch the collision box count.</div>
+        </a>
+        <a class="experiment" href="portals.html">
+          <b>02</b><div><strong>Rooms &amp; visibility</strong>Walk through Switchback. Press X to compare the pixels.</div>
+        </a>
+        <a class="experiment" href="./?triggers">
+          <b>03</b><div><strong>Gate triggers</strong>Press F, then L. Cross a gate and see which light waits.</div>
+        </a>
+        <a class="experiment" href="prediction.html">
+          <b>04</b><div><strong>Client prediction</strong>Press V and strafe. Compare both views at 200 ms of lag.</div>
+        </a>
+      </section>
+      <section aria-labelledby="together">
+        <h2 id="together">In two tabs <span>Browser worker</span></h2>
+        <a class="experiment" href="match.html">
+          <b>05</b><div><strong>Two runners</strong>Press T in tab 2. In tab 1, use I to toggle smoothing.</div>
+        </a>
+        <a class="experiment" href="match.html?map=updraft">
+          <b>06</b><div><strong>Updraft</strong>Ride a jump pad. Compare your height with the server’s.</div>
+        </a>
+        <aside aria-labelledby="arena">
+          <div><span class="label">No installation</span>
+          <h3 id="arena">One browser, two players</h3></div>
+          <a href="https://github.com/givtaj/strafe-lab#run-locally">Node version ↗</a>
+          <p>Use the same browser profile for both tabs. A shared worker runs the race and the bot. Without shared workers you can still play solo.</p>
+        </aside>
+      </section>
+    </div>
+  </main>
+  <footer>
+    <p>First-person labs use a keyboard and WebGL 2. Drag to look or click to capture the mouse. Esc releases it.</p>
+    <a href="learn.html#agents">Compare bot decisions →</a>
+  </footer>
+</body>
+</html>

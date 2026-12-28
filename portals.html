@@ -1,0 +1,84 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="referrer" content="no-referrer">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self' data:; worker-src 'self'; connect-src 'none'; base-uri 'none'; form-action 'none'">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Portals and visibility · Strafe Lab</title>
+  <link rel="icon" href="data:,">
+  <link rel="stylesheet" href="style.css">
+  <link rel="stylesheet" href="portals.css">
+  <script type="module" src="src/portals.js"></script>
+</head>
+<body>
+  <canvas id="world" aria-label="Switchback, a walk through three rooms" aria-describedby="controls"></canvas>
+  <main>
+    <div id="xray-layer" aria-hidden="true" hidden>
+      <svg id="wires" viewBox="-1 -1 2 2" preserveAspectRatio="none"></svg>
+    </div>
+    <svg id="outlines" viewBox="-1 -1 2 2" preserveAspectRatio="none" aria-hidden="true"></svg>
+    <header>
+      <h1><svg viewBox="0 0 42 28" aria-hidden="true"><path d="M12 1h8L9 27H1zm11 0h8L20 27h-8zm11 0h8L31 27H23z"/></svg>STRAFE<span>LAB</span></h1>
+      <p>M3 <b>/</b> Portals <a class="guide" href="guide.html">Guide</a></p>
+      <nav><a href="learn.html">Lessons</a><a href="./">Sunwell</a><a href="./?triggers">Gate triggers</a></nav>
+    </header>
+    <div class="reticle" aria-hidden="true"></div>
+    <aside id="inspector">
+      <div class="heading">
+        <h2><i></i> Live visibility</h2>
+        <span id="pose" aria-label="Camera X, Z and heading"></span>
+        <button id="enlarge" type="button" aria-pressed="false" aria-label="Enlarge floor plan"><kbd>M</kbd> Map</button>
+      </div>
+      <svg id="plan" viewBox="-7 -13 30 30" role="img" aria-label="Floor plan from above. Lime rays show sightlines at eye height.">
+        <g id="regions"></g>
+        <polygon id="fan"/>
+        <g id="edges"></g>
+        <g id="letters"></g>
+        <path id="you" d="M0 -1.17 .87 .91 0 .58 -.87 .91Z"/>
+        <g class="legend">
+          <rect x="8" y="2.1" width="1.12" height="1.12" class="here"/>
+          <text x="10.6" y="3.2">You</text>
+          <rect x="8" y="5" width="1.12" height="1.12" class="sent"/>
+          <text x="10.6" y="6.1">Drawn</text>
+          <rect x="8" y="7.9" width="1.12" height="1.12" class="skip"/>
+          <text x="10.6" y="9">Skipped</text>
+          <path d="M7.6 11.6h2" class="near"/><text x="10.6" y="12.1">First portal</text>
+          <path d="M7.6 14.4h2" class="beyond"/><text x="10.6" y="14.9">Beyond</text>
+        </g>
+      </svg>
+      <dl>
+        <dt title="Potentially visible set for the current cell">Possible (PVS)</dt><dd id="potential"></dd>
+        <dt title="Cells left after clipping the portals to the camera">View test</dt><dd id="in-view"></dd>
+        <dt title="Rooms and passages submitted to WebGL">Drawn</dt><dd id="drawn"></dd>
+      </dl>
+      <div class="triangles"><span>Triangles</span><span id="saved"></span><strong id="triangles"></strong></div>
+      <div id="meter"><div></div></div>
+      <p id="explain">Green shows sightlines at eye height. Each opening limits the view through the next. Compare <a href="https://github.com/id-Software/Quake-III-Arena/blob/master/code/renderer/tr_world.c#L529-L630" target="_blank" rel="noopener noreferrer">Quake III’s cluster test ↗</a>.</p>
+      <div id="switches">
+        <button id="cull" type="button" aria-pressed="true"><kbd>C</kbd> Culling <b>On</b></button>
+        <button id="portals" type="button" aria-pressed="true"><kbd>P</kbd> Portal edges <b>On</b></button>
+        <button id="compare" type="button"><kbd>X</kbd> Compare pixels</button>
+      </div>
+      <output id="result" hidden></output>
+    </aside>
+    <section id="location" aria-label="Camera location">
+      <div><span id="room-id"></span><strong id="room"></strong></div>
+      <p id="tip"></p>
+    </section>
+    <div id="notice">Click to lock the mouse or drag to look</div>
+    <footer id="controls">
+      <span><kbd>WASD</kbd> Walk</span>
+      <span><kbd>Shift</kbd> Run</span>
+      <span><kbd>↑↓←→</kbd> Look</span>
+      <span><kbd>Space</kbd> Jump</span>
+      <button id="xray" type="button" aria-pressed="false"><kbd>V</kbd> X-ray</button>
+      <span><kbd>R</kbd> Reset</span>
+      <span><kbd>Esc</kbd> Pause</span>
+      <span><kbd>H</kbd> HUD</span>
+    </footer>
+  </main>
+  <p id="error" role="alert" hidden></p>
+  <noscript>JavaScript and WebGL 2 are required to walk these rooms.</noscript>
+</body>
+</html>
