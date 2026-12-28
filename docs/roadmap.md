@@ -1,10 +1,10 @@
 # Learning roadmap
 
-Strafe Lab is a private learning platform. The aim is to recognise how a game looks, feel what changes under the controls, and explain which engine or design decision caused it. **The final test is a real Quake III Arena match with a friend and bots**, preferably in a browser. Sunwell is a place to try ideas between lessons.
+Strafe Lab teaches classic FPS techniques through playable experiments. The aim is to recognise how a game looks, feel what changes under the controls, and explain which engine or design decision caused it. **The final test is a real Quake III Arena match with a friend and bots**, preferably in a browser. Sunwell is a place to try ideas between lessons.
 
 ## Where to start
 
-The first private preview, **v0.1.0-alpha.1**, packages the five interactive lessons and M1–M6. M7 is a proposal. M8 describes a separate Mac setup and the remaining retail session. The release includes the [browser checks](architecture.md#browser-checks) and no engine installation or game data.
+The [first alpha](https://github.com/givtaj/strafe-lab/releases/tag/v0.1.0-alpha.1) packages the five interactive lessons and M1–M6. Follow the [playable experiments](experiments.md) or inspect the [browser checks](architecture.md#browser-checks). M7 is a proposal. M8 documents a separate Mac setup and the remaining retail session. The engine builds and game data stay outside the distribution.
 
 Run [the local lab](../README.md#run-locally) and open the [Lab guide](http://127.0.0.1:4178/guide.html). At 1.60 m the illustrated arches give different sightlines. Use **Compare the games** to carry the same camera offset into the full lesson. Match the widths and move to 1.80 m. Now both arches hide the marker’s centre. The experiment isolates geometry from appearance.
 
@@ -37,7 +37,7 @@ The [five browser lessons](http://127.0.0.1:4178/learn.html) are available after
 
 ### M1 · Sunwell
 
-[Play the course](http://127.0.0.1:4178/) and try the [air-strafe experiment](../README.md#try-the-movement-model). The [input-only route](../test/route.test.js) clears three gates in 666 ticks. The [walkthrough](architecture.md) explains the fixed step, camera and collision.
+[Play the course](http://127.0.0.1:4178/) and try the [air-strafe experiment](experiments.md#try-the-movement-model). The [input-only route](../test/route.test.js) clears three gates in 666 ticks. The [walkthrough](architecture.md) explains the fixed step, camera and collision.
 
 ### M2 · Binary space partitioning
 
