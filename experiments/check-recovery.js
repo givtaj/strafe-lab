@@ -15,7 +15,12 @@ async function checkRecovery(page) {
   for (const path of ['/', '/?triggers', '/portals.html', '/prediction.html', '/match.html']) {
     await page.goto(home.origin + path)
     const race = path === '/match.html'
-    if (race) await page.waitForFunction(() => document.getElementById('status').textContent === 'Live')
+    // The stream can go live between animation frames. The loading scene
+    // already has a canvas width but no runner coordinates to compare.
+    if (race) await page.waitForFunction(() =>
+      document.getElementById('status').textContent === 'Live' &&
+      document.getElementById('local-pos').textContent.trim() !== '' &&
+      document.getElementById('input').textContent !== 'Input #0', null, { timeout: 6000 })
     await page.waitForFunction(() => document.getElementById('world').width > 300)
     const ext = await page.evaluateHandle(() =>
       document.getElementById('world').getContext('webgl2').getExtension('WEBGL_lose_context'))
@@ -32,7 +37,9 @@ async function checkRecovery(page) {
       await ext.evaluate(e => e.restoreContext())
       await error.waitFor({ state: 'hidden', timeout: 6000 })
       await page.waitForTimeout(350)
-      check(await read(measure) === initial, path + ' accepted movement during graphics loss')
+      const after = await read(measure)
+      check(after === initial, path + ' changed during graphics loss ' + JSON.stringify({ initial, after }))
+      if (race) check(await read('score') === '0.000 s', 'Race clock started during graphics loss')
       check(!await page.evaluate(() => document.getElementById('world').getContext('webgl2').isContextLost()),
         path + ' did not recover')
     } finally {
