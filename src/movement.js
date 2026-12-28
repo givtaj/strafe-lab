@@ -1,3 +1,5 @@
+import { queryBsp } from './bsp.js'
+
 // Metres, seconds, Y up. The player's origin is the centre of their feet.
 export const HZ = 120
 export const DT = 1 / HZ
@@ -30,13 +32,14 @@ function overlaps(player, box, axis) {
   return at > box.min[axis] - ABOVE[axis] && at < box.max[axis] + BELOW[axis]
 }
 
-function sweep(player, solids, axis) {
+function sweep(player, query, axis) {
   const speed = player[VEL[axis]]
   if (!speed) return false
+  query.checks += query.boxes.length
   const start = player[POS[axis]]
   let end = start + speed * DT
   let hit = false
-  for (const box of solids) {
+  for (const box of query.boxes) {
     if (!overlaps(player, box, (axis + 1) % 3) || !overlaps(player, box, (axis + 2) % 3)) continue
     const face = speed > 0 ? box.min[axis] - ABOVE[axis] : box.max[axis] + BELOW[axis]
     if (speed > 0 ? start <= face && end >= face : start >= face && end <= face) {
@@ -49,8 +52,16 @@ function sweep(player, solids, axis) {
   return hit
 }
 
+// The unclipped horizontal sweep encloses every possible X, Z and Y sub-step.
+// A plain list keeps the original full scan available as a reference.
+export function candidates(player, world) {
+  if (Array.isArray(world)) return { boxes: world, leaves: [] }
+  const { x, z, vx, vz } = player
+  return queryBsp(world, x, z, x + vx * DT, z + vz * DT, RADIUS)
+}
+
 // Advance one command. Jump is a press edge and positive yaw turns right.
-export function move(player, { forward = 0, right = 0, jump = false, yaw = 0 }, solids) {
+export function move(player, { forward = 0, right = 0, jump = false, yaw = 0 }, world) {
   if (jump && player.grounded) {
     player.vy = JUMP_SPEED
     player.grounded = false
@@ -87,10 +98,27 @@ export function move(player, { forward = 0, right = 0, jump = false, yaw = 0 }, 
     player.vz *= limit / speed
   }
 
-  sweep(player, solids, 0)
-  sweep(player, solids, 2)
+  const query = candidates(player, world)
+  query.checks = 0
+  sweep(player, query, 0)
+  sweep(player, query, 2)
   // Apply gravity even when standing so walking off an edge clears support.
   player.vy -= GRAVITY * DT
   const falling = player.vy < 0
-  player.grounded = sweep(player, solids, 1) && falling
+  player.grounded = sweep(player, query, 1) && falling
+  if (player.grounded && world.pads?.length) {
+    const pad = world.pads.find(p => p.y === player.y &&
+      (player.x-p.x)**2 + (player.z-p.z)**2 <= p.radius**2)
+    if (pad) {
+      // Gravity runs before each displacement. Aim just inside the landing
+      // plane to make the last sweep unambiguous at floating-point precision.
+      const time = pad.ticks * DT
+      player.vx = (pad.targetX-player.x) / time
+      player.vz = (pad.targetZ-player.z) / time
+      player.vy = (pad.rise-.001) / time + GRAVITY * (time+DT) / 2
+      player.grounded = false
+      query.launch = pad
+    }
+  }
+  return query
 }

@@ -1,0 +1,194 @@
+:root { --teal: #69e4db; --near: #83faff; --beyond: #ffcd72; --edge: clamp(16px, 2.3vw, 36px) }
+main { background: linear-gradient(180deg, #04152179, transparent 24%, transparent 64%, #09121cce) }
+header { filter: drop-shadow(0 1px 5px #06141b75) }
+nav { pointer-events: auto; margin-top: 12px; display: flex; width: fit-content }
+nav a {
+  font: bold 12px var(--mono);
+  color: white;
+  text-decoration: none;
+  padding: 8px 11px;
+  background: #0c1921cf;
+  margin-right: 2px;
+}
+nav a:hover, nav a:focus-visible { color: var(--signal) }
+#outlines, #xray-layer, #wires { width: 100%; height: 100%; position: absolute; inset: 0 }
+#xray-layer { --wire: #ff8874; background: #05131e42; overflow: hidden }
+#xray-layer.submitted { --wire: #7fdcff }
+#wires path {
+  stroke: var(--wire); stroke-width: 1.65; stroke-dasharray: 6 3;
+  vector-effect: non-scaling-stroke; fill: none; opacity: .9;
+}
+#xray-layer span {
+  position: absolute; transform: translate(-50%, -50%); background: #081822ed;
+  color: var(--wire); padding: 5px 8px; white-space: nowrap; border: 1px solid;
+  font: bold 12px var(--mono); text-transform: uppercase;
+}
+#explain a { color: var(--teal); pointer-events: auto }
+#outlines polygon {
+  fill: #77f4eb08;
+  vector-effect: non-scaling-stroke;
+  stroke-width: 2.25;
+  stroke-dasharray: 8 5;
+  filter: drop-shadow(0 1px 1px #013441);
+}
+#outlines .near, #plan .near { stroke: var(--near) }
+#outlines .beyond, #plan .beyond { stroke: var(--beyond) }
+#outlines .beyond { fill: #ffcd7209; stroke-dasharray: 4 4 }
+#inspector {
+  position: absolute;
+  top: var(--edge);
+  right: var(--edge);
+  width: clamp(236px, 20vw, 288px);
+  background: #091821ef;
+  padding: 15px 17px 17px;
+  border-top: 2px solid var(--teal);
+  text-shadow: none;
+  transform-origin: top right;
+}
+.heading { display: flex; align-items: center; justify-content: space-between }
+.heading h2 { margin: 0 }
+#pose, #saved { display: none; font-size: 11px; white-space: pre; color: var(--teal) }
+.expanded #pose, .expanded #saved { display: inline }
+#enlarge { gap: 5px; font-size: 11px; pointer-events: auto; padding: 3px 6px }
+#enlarge[aria-pressed=true] { color: var(--signal) }
+#explain { display: none; font: 14px/1.35 Arial, sans-serif; color: #d7e4ea; margin-bottom: 12px }
+#inspector.expanded { width: clamp(270px, 39vw, 570px); background: #091821fa }
+.expanded #plan { height: min(45vh, 39vw, 490px) }
+.expanded #explain { display: block }
+#plan {
+  width: 100%;
+  height: clamp(168px, 28vh, 234px);
+  display: block;
+  margin-block: 12px;
+  background-color: #09141b;
+  background-image: linear-gradient(#90cfd611 1px, transparent 1px),linear-gradient(90deg, #90cfd611 1px, transparent 1px);
+  background-size: 15px 15px;
+}
+#regions rect { fill: #293943 }
+#regions .sent { fill: #1d5e66 }
+#regions .here { fill: #4a592c }
+#edges line { stroke: #93a6ae; stroke-width: .24 }
+#edges .portal, .legend path { stroke-width: .35; stroke-dasharray: .51 .25 }
+#edges .portal:not(.near,.beyond) { stroke: #546a77; stroke-width: .24 }
+#letters text { font: bold 2.1px var(--mono); fill: #f0f8fc; text-anchor: middle; paint-order: stroke; stroke: #08141c; stroke-width: .45 }
+.legend text { font: 1.65px Arial, sans-serif; fill: #d7e4ea }
+.legend .skip { fill: #485c66 }
+.legend .sent { fill: var(--teal) }
+.legend .here { fill: var(--signal) }
+#fan { fill: #dfff4244; stroke: #ecff91a8; stroke-width: .115 }
+#you { fill: var(--signal); stroke: var(--ink); stroke-width: .21 }
+#inspector dl { gap: 3px }
+#inspector dd { font-weight: bold; display: flex; justify-content: flex-end; gap: 3px }
+#inspector dd span { width: clamp(15px, 1.36vw, 20px); text-align: center; background: #253743 }
+#inspector dd .absent { color: #8698a2; background: #12222c }
+.expanded dd span { flex-basis: 12%; max-width: 50px }
+#drawn { color: var(--teal) }
+.triangles { display: flex; align-items: center; justify-content: space-between; margin: 11px 0 6px }
+.triangles span { text-transform: uppercase; color: #b3c5ca }
+#meter { background: #334853; height: 5px; margin-bottom: 14px }
+#meter div { height: 100%; background: var(--teal); transform-origin: left }
+#switches { display: grid; gap: 4px; pointer-events: auto }
+button {
+  background: #1e323e;
+  color: white;
+  display: flex;
+  gap: 9px;
+  align-items: center;
+  font: 600 13px/1.2 Arial, sans-serif;
+  text-align: left;
+  border: 0;
+  padding: 7px 10px;
+  cursor: pointer;
+}
+button kbd { margin: 0; min-width: 18px; text-align: center }
+button:hover, button:focus-visible { background: #31505d }
+button b { margin-left: auto; color: var(--signal); font: bold 12px var(--mono); text-transform: uppercase }
+button[aria-pressed=false] b { color: #c3ced4 }
+#xray {
+  pointer-events: auto; font: inherit; gap: 6px; padding: 0 6px;
+  background: #08182280; border-radius: 4px; text-shadow: inherit;
+}
+#xray[aria-pressed=true], #xray:hover { background: #091821; color: var(--signal) }
+#result { color: var(--signal); font-weight: bold; margin-top: 8px }
+#result:not([hidden]) { display: block }
+#result.changed { color: #ffae83 }
+#location { bottom: 11%; left: var(--edge); max-width: min(460px, 53%); text-shadow: 0 2px 6px #051524 }
+#location div { display: flex; align-items: center; gap: 12px }
+#room-id { padding: .18em .37em; background: var(--signal); color: var(--ink); font: 900 22px/1.1 Arial; text-shadow: none }
+#room { font: 900 italic clamp(26px, 3vw, 46px)/1.1 Arial; text-transform: uppercase; letter-spacing: -.04em }
+#tip { font-size: 16px; line-height: 1.35; margin-top: 9px; font-weight: 500; text-shadow: 0 1px 3px #00121e, 0 1px 9px #011525 }
+#notice {
+  position: absolute; top: var(--edge); left: 50%; transform: translateX(-50%);
+  background: #081822d9; padding: 10px 18px; text-align: center; font: 500 14px/1.25 Arial;
+  clip-path: polygon(8px 0,100% 0,calc(100% - 8px) 100%,0 100%);
+}
+#notice.paused { background: var(--signal); color: var(--ink); text-shadow: none; font-weight: bold }
+main.clean { background: none }
+main.clean > :not(.reticle, #notice) { display: none }
+main.clean #notice:not(.paused) { display: none }
+@media (min-width: 981px) {
+  .expanded #switches { grid-template-columns: repeat(3, 1fr) }
+  .expanded #switches button { padding: 6px 8px; gap: 5px; font-size: 12px }
+  .expanded #switches button b { font-size: 10px }
+}
+@media (min-width: 981px) and (min-height: 631px) {
+  .expanded #plan { max-height: calc(100vh - 414px) }
+}
+@media (min-width: 711px) {
+  #inspector.expanded ~ #notice { left: 41% }
+}
+@media (min-width: 711px) and (max-width: 1040px) {
+  #inspector.expanded ~ #notice { left: 45% }
+}
+@media (max-width: 980px) {
+  #inspector { transform: scale(.88) }
+  #notice { max-width: 28vw }
+  #tip { font-size: 14px }
+  footer { gap: 9px }
+  .expanded #plan { height: min(38vh, 38vw) }
+  #explain { font-size: 13px }
+}
+@media (max-width: 915px) {
+  .expanded .heading h2, .expanded #saved { display: none }
+  header nav { flex-wrap: wrap; max-width: 185px; row-gap: 2px }
+}
+@media (max-height: 630px) {
+  #inspector { transform: scale(.81) }
+  #location { bottom: 65px }
+  #plan { height: 153px }
+  .expanded #plan { height: min(39vh, 40vw) }
+  .expanded #explain { display: none }
+  #tip { font-size: 14px; margin-top: 4px }
+}
+@media (max-width: 710px) {
+  #inspector { transform: scale(.72) }
+  footer { gap: 5px }
+  footer span:nth-of-type(2), footer span:nth-of-type(4), footer span:nth-of-type(7) { display: none }
+  #location { max-width: 55% }
+  #notice { top: 147px; left: var(--edge); transform: none; max-width: 36vw }
+}
+@media (max-height: 470px) {
+  #inspector { transform: scale(.62) }
+  footer { display: none }
+  #location { bottom: var(--edge) }
+  #notice { font-size: 12px }
+}
+@media (max-width: 470px) {
+  #inspector { transform: scale(.63) }
+  #location { max-width: 89%; bottom: 72px }
+  #room { font-size: 24px }
+  #notice { padding: 9px; font-size: 12px }
+  header nav { max-width: 140px }
+  nav a { padding-inline: 5px }
+  #plan { height: 200px }
+  #inspector.expanded { width: 69vw }
+  .expanded #plan { height: min(66vw, 35vh) }
+  #inspector.expanded ~ #notice { display: none }
+}
+@media (max-width: 349px) {
+  header h1 { font-size: 17px }
+  header nav { max-width: 124px }
+  #inspector { transform: scale(.56) }
+  #inspector.expanded { width: 76vw }
+  nav a { font-size: 11px }
+}

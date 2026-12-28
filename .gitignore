@@ -4,3 +4,12 @@ output/
 .playwright-cli/
 .env*
 *.log
+
+# Local game installations, data archives and demos stay outside the lab.
+baseq3/
+baseoa/
+*.pk3
+*.bsp
+*.aas
+*.qvm
+*.dm_[0-9]*

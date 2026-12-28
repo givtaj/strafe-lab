@@ -1,0 +1,65 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Engine lessons · Strafe Lab</title>
+  <link rel="icon" href="data:,">
+  <link rel="stylesheet" href="learn.css">
+  <script type="module" src="src/learn.js"></script>
+</head>
+<body>
+  <header>
+    <div class="brand"><svg viewBox="0 0 42 28" aria-hidden="true"><path d="M12 1h8L9 27H1zm11 0h8L20 27h-8zm11 0h8L31 27H23z"/></svg>STRAFE<span>LAB</span></div>
+    <a class="subtitle" href="guide.html">Lab guide</a>
+    <a class="play" href="/">Play Sunwell <span aria-hidden="true">↗</span></a>
+  </header>
+  <main>
+    <nav aria-label="Lessons">
+      <a href="#doorways">Sightlines</a>
+      <a href="#steering">Air steering</a>
+      <a href="#latency">Latency</a>
+      <a href="#rounds">Match rules</a>
+      <a href="#agents">Bots &amp; NPCs</a>
+      <a href="portals.html">Walk the rooms ↗</a>
+      <a href="/?triggers">Gate triggers ↗</a>
+      <a href="prediction.html">Client prediction ↗</a>
+      <a href="match.html">Two runners ↗</a>
+      <a href="match.html?map=updraft">Updraft ↗</a>
+    </nav>
+    <h1></h1>
+    <p id="instruction"></p>
+    <div class="controls">
+      <label for="parameter"></label>
+      <input id="parameter" type="range" aria-describedby="instruction">
+      <output for="parameter"></output>
+      <label id="widths"><input type="checkbox" id="match"> Match widths</label>
+      <button id="reset" type="button">Reset</button>
+    </div>
+    <div id="pair"></div>
+    <p id="connection"></p>
+    <footer>
+      <p>These are original teaching models. Scenes, dimensions and timings are illustrative. Each source explains the game or technique behind the comparison.</p>
+      <a id="next"></a>
+    </footer>
+  </main>
+  <template id="panel">
+    <article>
+      <div class="title">
+        <h2></h2>
+        <select></select>
+        <span class="edition"></span>
+      </div>
+      <canvas width="640" height="320" role="img"></canvas>
+      <div class="metric"></div>
+      <dl>
+        <dt>Look</dt><dd class="see"></dd>
+        <dt>Play</dt><dd class="feel"></dd>
+        <dt>Engine</dt><dd class="engine"></dd>
+      </dl>
+      <a class="source" target="_blank" rel="noopener noreferrer"></a>
+    </article>
+  </template>
+  <noscript>These lessons use JavaScript and Canvas.</noscript>
+</body>
+</html>

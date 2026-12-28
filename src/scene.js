@@ -1,4 +1,4 @@
-import { solids, gates, opening } from './course.js'
+import { solids, gates, opening, gateSolids, gateRoute } from './course.js'
 
 const stone = 1, deck = 2, metal = 3, light = 4, gate = 5, print = 8, sky = 9, secondTurn = 10
 const iron = 0x2a3943, trim = 0x53626a, rust = 0xe0582d, white = 0xfff6dc
@@ -7,13 +7,13 @@ const surfaces = {
   iron: [iron, metal], barrier: [0x3c5059, metal],
 }
 
-// Everything is static. Bake the triangles once and change the gate lights by uniform.
-export function buildScene() {
+// Shared interleaved geometry builder for both courses.
+export function createMesh(atlasRows = 4) {
   const vertices = []
-  function quad(a, b, c, d, normal, color, kind = 0, tile = 0) {
+  function quad(a, b, c, d, normal, color, kind = 0, tile = 0, rows = 1) {
     const tint = [(color >> 16) / 255, ((color >> 8) & 255) / 255, (color & 255) / 255]
     function emit(point, u, v) {
-      vertices.push(...point, ...normal, ...tint, kind, u, (tile + v) / 4)
+      vertices.push(...point, ...normal, ...tint, kind, u, (tile + v * rows) / atlasRows)
     }
     emit(a, 0, 1)
     emit(b, 1, 1)
@@ -38,8 +38,24 @@ export function buildScene() {
   function paint(x, z, w, d, color, kind = 0) {
     quad([x,.008,z+d], [x+w,.008,z+d], [x+w,.008,z], [x,.008,z], [0,1,0], color, kind)
   }
+  return { vertices, quad, panel, box, paint }
+}
 
-  for (const { min:[x,y,z], max:[X,Y,Z], material } of solids) {
+// Separate from the opaque scene and shadow bake. Material 11 + gate index
+// identifies an inspectable sensor, independent of the lamp materials.
+export function buildTriggers() {
+  const { vertices, box } = createMesh(1)
+  for (const [i, { trigger: { min, max } }] of gates.entries()) {
+    const [x,y,z] = min
+    box(x, y, z, max[0]-x, max[1]-y, max[2]-z, white, 11+i)
+  }
+  return new Float32Array(vertices)
+}
+
+// Everything is static. Bake the triangles once and change the gate lights by uniform.
+export function buildScene(world = solids) {
+  const { vertices, quad, panel, box, paint } = createMesh()
+  for (const { min:[x,y,z], max:[X,Y,Z], material } of world) {
     const w = X-x, d = Z-z
     box(x, y, z, w, Y-y, d, ...surfaces[material])
     if (material === 'barrier') {
@@ -86,6 +102,18 @@ export function buildScene() {
   })
 
   // Lane paint and wayfinding
+  if (world === gateSolids) {
+    for (let i=1; i<gateRoute.length; i++) {
+      const [x,z] = gateRoute[i-1], [X,Z] = gateRoute[i]
+      const steps = Math.ceil(Math.hypot(X-x,Z-z) / .77)
+      for (let j=0; j<steps; j++) {
+        const u = x + (X-x)*(j+.5)/steps, v = z + (Z-z)*(j+.5)/steps
+        if (gates.some(g => Math.abs(u-g.x) < 1 && v >= g.z-.55 && v <= g.z+5.4)) continue
+        const w = x === X ? .12 : .42, d = x === X ? .42 : .12
+        paint(u-w/2, v-d/2, w, d, 0xffe7ac, light)
+      }
+    }
+  }
   for (let s of [-1,1]) {
     paint(s*3.4, 3.3, .08, 10.5, white)
     paint(s*3.4+.14, 3.3, .035, 10.5, white)

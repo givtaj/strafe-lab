@@ -1,0 +1,114 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Client prediction · Strafe Lab</title>
+  <link rel="icon" href="data:,">
+  <link rel="stylesheet" href="prediction.css">
+  <script type="module" src="src/network.js"></script>
+</head>
+<body>
+  <main id="field">
+    <canvas id="world" aria-label="First-person movement in Sunwell" aria-describedby="controls"></canvas>
+    <div id="overlay">
+      <header>
+        <div class="brand"><svg viewBox="0 0 42 28" aria-hidden="true"><path d="M12 1h8L9 27H1zm11 0h8L20 27h-8zm11 0h8L31 27h-8z"/></svg>STRAFE<span>LAB</span><a href="guide.html">Guide</a></div>
+        <nav><a href="/">Sunwell</a><a href="/?triggers">Gates</a><a href="match.html">Two runners</a></nav>
+      </header>
+      <section id="progress" aria-label="Confirmed progress">
+        <h2 id="gate">Gate 01</h2>
+        <span id="score">0 / 3 confirmed</span>
+      </section>
+      <div id="panes">
+        <div class="pane" id="received-view"><h2>Confirmed <span>20 Hz</span></h2><i></i></div>
+        <div class="pane" id="predicted-view" hidden><h2><b id="predicted-label">Predicted</b> <span id="predicted-rate">120 Hz</span></h2><i></i></div>
+      </div>
+      <div id="pause" hidden>
+        <strong id="reason">Paused</strong>
+        <button id="step"><kbd>N</kbd> Step one tick</button>
+        <p>Move to resume</p>
+      </div>
+      <div id="readouts">
+        <section id="positions" aria-label="Live positions in metres">
+          <canvas id="radar" width="370" height="232" role="img" aria-label="Nearby walls and three positions from above. Forward at spawn points up."></canvas>
+          <div class="coordinates">
+            <div class="axes"><span>Metres</span><span>X</span><span>Y</span><span>Z</span></div>
+            <div class="predicted"><strong id="position-name">Predicted</strong><span id="predicted-pos"></span></div>
+            <div class="server"><strong>Server now</strong><span id="server-pos"></span></div>
+            <div class="received"><strong>Snapshot</strong><span id="snapshot-pos"></span></div>
+            <div class="gap"><span id="gap-name">Prediction gap</span><b id="gap" title="Distance from the last confirmed position">0.00 m</b></div>
+          </div>
+        </section>
+        <section id="guide">
+          <h2 id="coach-title">Try a strafe</h2>
+          <p id="coach"></p>
+        </section>
+      </div>
+      <footer id="controls">
+        <span><kbd>WASD</kbd> Walk</span><span><kbd>Shift</kbd> Run</span><span><kbd>Space</kbd> Jump</span>
+        <span><kbd>Esc</kbd> Pause</span><span><kbd>R</kbd> Reset</span><span><kbd>H</kbd> HUD</span>
+      </footer>
+    </div>
+  </main>
+
+  <aside id="inspector" aria-label="Network simulation">
+    <div class="subhead"><span>M5 / Local simulation</span><b id="clock">Tick 0</b></div>
+    <h1>Client prediction</h1>
+    <div class="modes" role="group" aria-label="Camera">
+      <button id="confirmed" aria-pressed="true" title="Show the last received snapshot">Confirmed</button>
+      <button id="predicted" aria-pressed="false" title="P switches between confirmed and predicted"><kbd>P</kbd> Predicted</button>
+      <button id="split" aria-pressed="false" title="V shows both cameras with the same input"><kbd>V</kbd> Split</button>
+    </div>
+    <section class="conditions">
+      <div class="row"><label for="rtt">Round trip</label><output id="delay" for="rtt">200 ms</output></div>
+      <input id="rtt" type="range" min="0" max="600" step="50" value="200" aria-describedby="one-way">
+      <div id="presets" role="group" aria-label="Round trip in milliseconds">
+        <button>0</button><button>100</button><button>200</button><button>400</button><button>600</button>
+      </div>
+      <div class="row secondary">
+        <span id="one-way">100 ms each way</span>
+        <span><kbd>1–5</kbd> Presets</span>
+        <span><kbd>[</kbd> <kbd>]</kbd> ±50 ms</span>
+      </div>
+      <div class="pair">
+        <button id="jitter" aria-pressed="false" title="Vary return time by up to 50 ms"><kbd>J</kbd> Jitter ±50 ms</button>
+        <button id="loss" aria-pressed="false" title="Drop every fifth snapshot"><kbd>L</kbd> Loss 20%</button>
+      </div>
+    </section>
+    <section class="traffic">
+      <div class="row endpoints"><h2>Client</h2><h2>Server · 120 Hz</h2></div>
+      <div class="row ids"><span id="command" title="Most recent input sampled here"></span><span id="processed" title="Most recent input processed by the simulated server"></span></div>
+      <canvas id="packets" width="620" height="70" role="img" aria-label="Commands travel right. Snapshots return left."></canvas>
+      <div class="row ids"><span id="ack" title="Last input acknowledged in the received snapshot"></span><span id="sent" title="Most recent snapshot sent by the server"></span></div>
+      <div class="row caption"><span id="received" title="Snapshots accepted by the client"></span><span id="lost" title="Lost snapshots never arrived. Stale ones were superseded by newer snapshots."></span></div>
+      <div class="receipt">
+        <div class="row"><strong id="snapshot"></strong><span id="journey" title="Tick sent → tick received"></span></div>
+        <div class="row"><span id="replay"></span><span id="pending" title="Commands still waiting for acknowledgement, including any sampled after this packet arrived"></span></div>
+        <div id="review" hidden>
+          <div class="row"><label for="scrub">Inspect replay</label><span id="step-input"></span></div>
+          <div class="row">
+            <button id="rewind" title="Restore the server snapshot"></button>
+            <input id="scrub" type="range" min="0" max="1" step="1">
+            <button id="latest" title="Show the last replayed command"></button>
+          </div>
+        </div>
+      </div>
+    </section>
+    <section class="meters" aria-label="Last four seconds">
+      <div class="row"><h2>Snapshot age</h2><b id="age"></b></div>
+      <canvas id="ages" width="620" height="94" role="img" aria-label="Age of the latest accepted snapshot over four seconds"></canvas>
+      <div class="row"><h2>Latest correction</h2><b id="correction" title="Distance the last accepted snapshot changed the prediction after command replay"></b></div>
+      <canvas id="errors" width="620" height="78" role="img" aria-label="Position change after restoring and replaying inputs"></canvas>
+      <div class="row caption"><span>Last 4 seconds</span><span id="peak"></span></div>
+    </section>
+    <div class="pair experiments">
+      <button id="push" title="Add a sideways impulse only the server knows about"><kbd>X</kbd> Server push</button>
+      <button id="freeze" aria-pressed="false" title="Pause after 48 simulation ticks"><kbd>F</kbd> Freeze +400 ms</button>
+    </div>
+    <p class="sources"><a href="learn.html#latency">Latency lesson</a> · <a href="https://github.com/ioquake/ioq3/blob/main/code/server/sv_snapshot.c#L413-L463" target="_blank" rel="noopener noreferrer">Snapshots ↗</a> · <a href="https://github.com/ioquake/ioq3/blob/main/code/cgame/cg_predict.c#L453-L549" target="_blank" rel="noopener noreferrer">Replay ↗</a></p>
+  </aside>
+  <p id="error" role="alert" hidden></p>
+  <noscript>JavaScript and WebGL 2 are required to run this experiment.</noscript>
+</body>
+</html>

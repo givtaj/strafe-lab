@@ -13,25 +13,94 @@
   <main>
     <header>
       <h1><svg viewBox="0 0 42 28" aria-hidden="true"><path d="M12 1h8L9 27H1zm11 0h8L20 27h-8zm11 0h8L31 27h-8z"/></svg>STRAFE<span>LAB</span></h1>
-      <p>01 <b>/</b> SUNWELL</p>
+      <p class="course-only">01 <b>/</b> SUNWELL</p>
+      <p class="lab-only">M4 <b>/</b> Triggers <a class="guide" href="guide.html">Guide</a></p>
+      <nav class="launch course-only" aria-label="Explore Strafe Lab">
+        <a href="guide.html">Lab guide <span aria-hidden="true">↗</span></a>
+        <details id="shortcuts">
+          <summary>Jump to</summary>
+          <div>
+            <a href="learn.html">Engine lessons</a>
+            <a href="portals.html">Walk the rooms</a>
+            <a href="/?triggers">Gate triggers</a>
+            <a href="prediction.html">Client prediction</a>
+            <a href="match.html">Two runners</a>
+            <a href="match.html?map=updraft">Updraft</a>
+          </div>
+        </details>
+      </nav>
+      <nav class="lab-only"><a href="prediction.html">Prediction</a><a href="/">Sunwell</a><a href="portals.html">Rooms</a><a href="learn.html">Lessons</a></nav>
     </header>
     <section class="clock" aria-label="Run time">
+      <div id="clock-label"></div>
       <div id="timer">00:00<span>.000</span></div>
       <div id="progress"><i></i><i></i><i></i></div>
     </section>
-    <aside id="telemetry">
-      <h2><i></i> Telemetry <kbd>H</kbd></h2>
-      <dl>
-        <dt>pos</dt><dd id="pos"></dd>
-        <dt>vel</dt><dd id="vel"></dd>
-        <dt>frame</dt><dd id="frame"></dd>
-        <dt>tick</dt><dd id="tick"></dd>
-      </dl>
+    <div class="instruments">
+      <aside id="telemetry">
+        <h2><i></i> Telemetry <kbd>H</kbd></h2>
+        <dl>
+          <dt>pos</dt><dd id="pos"></dd>
+          <dt>vel</dt><dd id="vel"></dd>
+          <dt>frame</dt><dd id="frame"></dd>
+          <dt>tick</dt><dd id="tick"></dd>
+        </dl>
+      </aside>
+      <aside id="bsp" hidden>
+        <h2><i></i> BSP map <kbd>B</kbd></h2>
+        <svg id="map" role="img" aria-label="Sunwell from above, finish to the right. Highlighted leaves were visited on the last tick.">
+          <g id="footprints"></g>
+          <g id="cells"></g>
+          <path id="runner" d="M1.7 0 -1.2 1.3 -.65 0 -1.2 -1.3Z"/>
+        </svg>
+        <dl>
+          <dt>Leaves</dt><dd id="visited"></dd>
+          <dt>Boxes</dt><dd id="candidates"></dd>
+        </dl>
+      </aside>
+    </div>
+    <aside id="trace" class="lab-only" aria-label="Gate triggers and messages">
+      <h2><i></i> Live trace <span id="trace-clock"></span></h2>
+      <nav aria-label="Gate rules">
+        <a href="/?triggers" data-mode="lap">Gate run</a>
+        <a href="/?triggers=round" data-mode="round">Team round</a>
+        <a href="/?triggers=race" data-mode="race">Pickup race</a>
+      </nav>
+      <svg id="gate-plan" viewBox="-12 -13 50 26" role="img" aria-label="Sunwell from above. Forward points right. The amber band is the armed trigger.">
+        <g id="walls"></g><g id="sensors"></g>
+        <path id="feet" d="M1.32 0 -1.06 -.89 -.65 0 -1.06 .89Z"/>
+      </svg>
+      <div class="trace-row"><strong id="contact"></strong><span id="occupancy" title="Distance to the edge of the armed sensor, or consecutive ticks inside a sensor"></span></div>
+      <div class="trace-row log-head"><span>Messages</span><strong id="entry-count"></strong></div>
+      <ol id="messages" aria-label="Recent messages, newest first"></ol>
+      <svg id="branches" viewBox="0 0 260 19" preserveAspectRatio="none" aria-hidden="true">
+        <path id="to-hud" d="M130 0V7H64V18"/>
+        <path id="to-light" d="M130 0V7H196V18"/>
+        <circle cx="64" cy="16" r="2"/><circle cx="196" cy="16" r="2"/>
+      </svg>
+      <div class="receivers">
+        <div id="hud-reader"><label>HUD</label><strong></strong><span></span></div>
+        <div id="light-reader"><label>Lights</label><strong></strong><span></span></div>
+      </div>
+      <div id="trace-actions">
+        <button id="volumes" type="button" aria-pressed="true"><kbd>T</kbd> Trigger boxes <b>On</b></button>
+        <button id="breakpoint" type="button" aria-pressed="false"><kbd>F</kbd> Pause on entry <b>Off</b></button>
+        <button id="hold" type="button" aria-pressed="false"><kbd>L</kbd> Hold light messages <b>Off</b></button>
+        <button id="eliminate" type="button" hidden><kbd>K</kbd> Simulate elimination</button>
+      </div>
+      <p class="study">Local model · <a id="gate-source" href="https://github.com/ValveSoftware/halflife/blob/master/dlls/triggers.cpp#L1060-L1120" target="_blank" rel="noopener noreferrer">Half-Life SDK triggers ↗</a></p>
     </aside>
+    <section id="gate-lesson" class="lab-only">
+      <div id="message-data" hidden></div>
+      <h2 id="lesson-title"></h2>
+      <p id="lesson-text"></p>
+    </section>
+    <output id="entry-flash" aria-live="polite" hidden></output>
     <div class="reticle" aria-hidden="true"></div>
     <div class="prompt" id="prompt">
       <strong id="action"></strong>
       <div id="hint"></div>
+      <button id="step-once" type="button" hidden><kbd>N</kbd> Step one tick</button>
     </div>
     <section class="speed" aria-label="Horizontal speed">
       <h2 id="state">Grounded</h2>
@@ -43,8 +112,10 @@
       <div><h2 id="goal">Gate 01</h2><span id="distance"></span></div>
     </section>
     <footer id="controls">
-      <span><kbd>WASD</kbd> Move</span><span><kbd>Space</kbd> Jump</span>
+      <span><kbd>WASD</kbd> Move</span><span class="lab-only"><kbd>Shift</kbd> Run</span><span><kbd>Space</kbd> Jump</span>
       <span><kbd>R</kbd> Reset</span><span><kbd>Esc</kbd> Pause</span>
+      <span><kbd>B</kbd> BSP map</span>
+      <span class="lab-only"><kbd>H</kbd> Telemetry</span>
     </footer>
   </main>
   <p id="error" role="alert" hidden></p>

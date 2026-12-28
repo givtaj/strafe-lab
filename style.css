@@ -1,4 +1,5 @@
 * { box-sizing: border-box }
+body:not(.gate-lab) .lab-only, .gate-lab .course-only { display: none }
 :root {
   --signal: #e4ff39;
   --ink: #0c171c;
@@ -18,7 +19,7 @@ main {
   background: linear-gradient(180deg, #08192480, transparent 22%, transparent 68%, #08141ec4);
   text-shadow: 0 1px 5px #0f182669;
 }
-header, aside, section, footer, .reticle, .prompt { position: absolute }
+header, .instruments, section, footer, .reticle, .prompt { position: absolute }
 header { top: var(--edge); left: var(--edge) }
 h1 {
   display: flex;
@@ -35,6 +36,37 @@ header p, h2 {
 }
 header p { margin-top: 12px; letter-spacing: .19em }
 header b { margin-inline: 5px }
+.launch, .guide {
+  pointer-events: auto;
+  font: bold 12px var(--mono);
+}
+.guide {
+  margin-left: 4px;
+  letter-spacing: 0;
+  text-transform: none;
+  color: var(--signal);
+  text-underline-offset: 3px;
+}
+.launch { display: flex; position: relative; margin-top: 12px; gap: 2px; width: fit-content }
+.launch a, .launch summary {
+  display: block;
+  color: white;
+  cursor: pointer;
+  padding: 9px 10px;
+  text-decoration: none;
+  background: #0c1921ed;
+}
+.launch > a { color: var(--signal) }
+.launch summary::-webkit-details-marker { display: none }
+.launch summary::after { content: ' ▾' }
+.launch details[open] summary::after { content: ' ▴' }
+.launch details div { position: absolute; top: calc(100% + 2px); inset-inline: 0 }
+.launch div a { border-top: 1px solid #ffffff22 }
+.launch :is(a,summary):is(:hover,:focus-visible) { color: var(--ink); background: var(--signal); text-shadow: none }
+@media (max-width: 520px) {
+  .launch { font-size: 11px }
+  .launch a, .launch summary { padding-inline: 7px }
+}
 .clock, footer, .prompt { left: 50%; transform: translateX(-50%); text-align: center }
 .clock {
   top: 0;
@@ -46,10 +78,14 @@ header b { margin-inline: 5px }
 #progress { display: flex; gap: 5px; margin: 10px 0 0; transform: skew(-25deg) }
 #progress i { flex: 1; background: #586268; height: 4px }
 #progress .done { background: var(--signal) }
-aside {
-  background: #0d1b23d9;
+.instruments {
+  display: grid;
+  gap: 10px;
   top: var(--edge);
   right: var(--edge);
+}
+aside {
+  background: #0d1b23d9;
   font: 12px/1.58 var(--mono);
   padding: 13px 15px;
   width: 255px;
@@ -62,6 +98,17 @@ aside kbd { margin-left: auto; font-size: 10px; padding: 1px 4px }
 dl { display: grid; grid-template-columns: auto 1fr; gap: 2px }
 dt { color: #b3c5ca; text-transform: uppercase }
 dd { white-space: pre; text-align: right }
+#map { display: block; width: 100%; background: #0b1821; margin: 11px 0 9px }
+#footprints rect { fill: #506975 }
+#footprints .candidate { fill: #6cded4 }
+#footprints .overhead { opacity: .35 }
+#cells rect { fill: none; stroke: #b6d4df99; stroke-width: .22 }
+#cells .visited { fill: #e4ff3924; stroke: var(--signal); stroke-width: .42 }
+#runner { fill: var(--signal); stroke: var(--ink); stroke-width: .4; stroke-linejoin: round }
+#bsp dl { grid-template-columns: auto 1fr auto 1fr; gap: 6px }
+#bsp dd { font-weight: bold }
+#visited { color: var(--signal); margin-right: 12px }
+#candidates { color: #6cded4 }
 .reticle {
   top: 50%; left: 50%; transform: translate(-50%,-50%);
   width: 5px; height: 5px; border-radius: 50%; background: white;
@@ -105,18 +152,266 @@ kbd {
   .speed, .target { bottom: 60px }
   .prompt { bottom: 90px; font-size: 12px }
   .prompt strong { font-size: 13px; padding: 12px 18px }
-  aside { transform: scale(.85); transform-origin: top right }
+  .instruments { transform: scale(.85); transform-origin: top right }
 }
 @media (max-width: 680px) {
   .clock { top: 0; left: auto; right: 0; transform: none; padding: 14px 24px }
-  aside { top: 72px; transform: scale(.78) }
+  .instruments { top: 72px; transform: scale(.78) }
   .prompt { bottom: 160px }
   footer { font-size: 10px; gap: 6px }
   kbd { font-size: 11px }
+  footer kbd { padding: 3px }
   .speed, .target { bottom: 50px }
 }
 @media (max-height: 480px) {
   .prompt { bottom: 50px }
   .speed, .target { bottom: 18px }
-  aside { top: 10px; transform: scale(.73); transform-origin: top right }
+  .instruments { top: 10px; transform: scale(.73); transform-origin: top right }
+}
+@media (max-width: 680px) and (max-height: 480px) {
+  .instruments { top: 68px; transform: scale(.6) }
+  footer { display: none }
+}
+@media (max-width: 460px) {
+  .instruments { right: 10px; transform: scale(.63) }
+}
+@media (max-width: 360px) {
+  .instruments { transform: scale(.55) }
+  footer { white-space: normal; width: 100%; justify-content: center }
+  .launch { font-size: 10px }
+  .launch a, .launch summary { padding-inline: 5px }
+  body:not(.gate-lab) h1 { font-size: 17px }
+  body:not(.gate-lab) .clock { padding-inline: 13px }
+}
+
+/* M4 · live gate inspector on Sunwell */
+.gate-lab {
+  --edge: clamp(16px,2.1vw,38px);
+  --amber: #ffca6c;
+  --cyan: #62efda;
+  --subtle: #afc5ce;
+}
+.gate-lab main { background: linear-gradient(180deg,#071d2c8a,transparent 23%,transparent 55%,#05131edf) }
+.gate-lab header nav { display: flex; margin-top: 12px; gap: 2px }
+.gate-lab nav a {
+  pointer-events: auto;
+  background: #0c1921df;
+  color: #eef7fa;
+  padding: 8px 10px;
+  font: bold 12px var(--mono);
+  text-decoration: none;
+}
+.gate-lab .instruments { left: var(--edge); right: auto; top: calc(var(--edge) + 108px); transform-origin: top left }
+#trace {
+  position: absolute;
+  top: var(--edge);
+  right: var(--edge);
+  width: clamp(304px,24vw,350px);
+  background: #081822f2;
+  border-color: var(--amber);
+  padding: 15px 16px 16px;
+  text-shadow: none;
+  transform-origin: top right;
+}
+#trace h2 { font-size: 12px; margin-bottom: 12px }
+#trace h2 i { background: var(--amber) }
+#trace-clock { margin-left: auto; letter-spacing: .03em; color: var(--amber) }
+#trace nav { display: grid; grid-template-columns: .85fr 1.1fr 1.1fr; gap: 2px; margin-bottom: 9px }
+#trace nav a { text-align: center; padding: 7px 0; background: #233642; color: #c5d6de; font: bold 12px Arial,sans-serif }
+#trace nav a[aria-current] { background: var(--amber); color: var(--ink) }
+#trace nav a:hover, .gate-lab header a:hover, .gate-lab nav a:focus-visible { color: var(--signal); background: #254655 }
+#gate-plan {
+  display: block;
+  width: 100%;
+  height: clamp(112px,17vh,155px);
+  background-color: #09141c;
+  background-image: linear-gradient(#a7d8f011 1px, transparent 1px),linear-gradient(90deg, #a7d8f011 1px, transparent 1px);
+  background-size: 13px 13px;
+}
+#walls rect { fill: #455867 }
+#sensors polyline { fill: none; stroke: #ffe7ac99; stroke-width: .27; stroke-dasharray: .7 .57 }
+#sensors .spent { fill: var(--cyan) }
+#sensors .armed { fill: var(--amber) }
+#sensors .waiting { fill: #9eb4bf }
+#sensors text {
+  font: bold 2.45px var(--mono);
+  text-anchor: middle;
+  paint-order: stroke;
+  stroke: #08141c;
+  stroke-width: .54;
+}
+#feet { fill: var(--signal); stroke: var(--ink); stroke-width: .25; stroke-linejoin: round }
+.trace-row { display: flex; align-items: center; justify-content: space-between }
+#gate-plan + .trace-row { padding-block: 7px }
+#contact, #occupancy { color: var(--amber) }
+#contact.inside { color: var(--cyan) }
+.log-head {
+  color: var(--subtle);
+  text-transform: uppercase;
+  letter-spacing: .07em;
+  font-size: 11px;
+  border-top: 1px solid #3c515c;
+  padding: 8px 0 5px;
+}
+#entry-count { color: white; letter-spacing: 0 }
+#messages { padding: 0; margin: 0; list-style: none; background: #05131b; min-height: 66px }
+#messages li {
+  font-size: 12px;
+  line-height: 22px;
+  display: grid;
+  align-items: center;
+  grid-template-columns: 25% 1fr auto;
+  padding: 0 9px;
+  color: var(--subtle);
+}
+#messages li:first-child { color: var(--cyan); background: #144147; font-weight: bold }
+#messages li:first-child span:first-child { color: white }
+#messages li.empty {
+  color: #abc2cc;
+  font-weight: normal;
+  display: grid;
+  grid-template-columns: 1fr;
+  text-align: center;
+  height: 66px;
+  background: transparent;
+}
+#branches { display: block; width: 100%; height: 17px; fill: var(--cyan) }
+#branches path { stroke: #5aa59f; fill: none; stroke-width: 1.25 }
+#branches.held #to-light { stroke-dasharray: 4 3; stroke: var(--amber) }
+#branches.held circle:last-child { fill: var(--amber) }
+.receivers { display: grid; grid-template-columns: 1fr 1fr; gap: 6px }
+.receivers > div { background: #18323b; padding: 8px 10px; border-left: 2px solid var(--cyan); font-size: 11px }
+.receivers label { color: #bfd0d6; text-transform: uppercase }
+.receivers strong { color: white; float: right; font-size: 12px }
+.receivers span { color: var(--cyan); display: block; margin-top: 3px }
+.receivers .delayed { background: #433325; border-color: var(--amber) }
+.delayed span { color: var(--amber); font-weight: bold }
+#trace-actions { display: grid; gap: 3px; margin-top: 10px }
+#trace-actions button:not([hidden]) {
+  display: flex; align-items: center; gap: 10px;
+  pointer-events: auto; padding: 6px 10px;
+  font: 600 13px/1.2 Arial,sans-serif;
+  background: #1d3440; color: white; border: 0; cursor: pointer;
+}
+#trace-actions button:hover, #trace-actions button:focus-visible { background: #304e60 }
+#trace-actions button:disabled { opacity: .58; cursor: default }
+#trace-actions kbd { margin: 0; min-width: 18px; text-align: center }
+#trace-actions b { margin-left: auto; color: #b9ccd4; text-transform: uppercase; font: bold 12px var(--mono) }
+#trace-actions [aria-pressed=true] b { color: var(--signal) }
+#trace .study { margin-top: 9px; color: var(--subtle); font: 12px/1.2 Arial,sans-serif; text-align: center }
+#gate-source { pointer-events: auto; color: var(--cyan); text-underline-offset: 2px }
+#gate-source:hover, #gate-source:focus-visible { color: white }
+#gate-lesson {
+  bottom: calc(var(--edge) + 100px);
+  left: var(--edge);
+  max-width: min(415px, 42vw);
+  padding: 12px 15px; border-left: 3px solid var(--amber);
+  background: linear-gradient(100deg,#07141eef,#0c212dbf);
+}
+#lesson-title { color: var(--amber); margin-bottom: 6px; letter-spacing: .06em }
+#lesson-text { font: 500 15px/1.36 Arial,sans-serif }
+#clock-label:not(:empty) { font: bold 10px var(--mono); color: var(--amber); text-transform: uppercase; margin-bottom: 3px }
+#message-data { font: bold 12px/1.5 var(--mono); color: var(--cyan); white-space: pre-wrap; border-bottom: 1px solid #9ab8bc61; margin-bottom: 9px; padding-bottom: 9px }
+#step-once {
+  pointer-events: auto; font: bold 12px Arial,sans-serif; margin-top: 8px; padding: 5px 10px;
+  border: 1px solid #95c7ce88; background: #0d202fea; color: white; cursor: pointer;
+}
+#step-once:hover, #step-once:focus-visible { color: var(--signal) }
+.gate-lab .prompt { bottom: 13% }
+.gate-lab .prompt strong { font-size: 14px; padding: 11px 22px }
+#entry-flash {
+  position: absolute; top: max(100px,13%); left: 50%; transform: translateX(-50%);
+  background: #041620f2; color: var(--cyan); padding: 9px 15px;
+  font: 700 14px var(--mono); white-space: pre; border-bottom: 2px solid var(--cyan);
+}
+#entry-flash.ignored { color: var(--amber); border-color: var(--amber) }
+@media (max-width: 1160px) {
+  #gate-lesson { max-width: 32vw }
+  #lesson-text { font-size: 14px }
+  .gate-lab footer { gap: 10px }
+  .gate-lab .instruments { transform: scale(.86) }
+}
+@media (max-width: 1020px) {
+  #trace { transform: scale(.88) }
+  .gate-lab header a { font-size: 11px; padding-inline: 5px }
+  .gate-lab footer { bottom: 12px }
+  .gate-lab .target, .gate-lab .speed { bottom: 51px }
+  #gate-lesson { bottom: 137px; max-width: 36vw }
+  .gate-lab .prompt { bottom: 10%; font-size: 12px }
+  .gate-lab .prompt strong { font-size: 12px }
+  #entry-flash { font-size: 12px; left: 45% }
+}
+@media (max-height: 670px) {
+  #trace { transform: scale(.82) }
+  #gate-plan { height: 106px }
+  .gate-lab .instruments { transform: scale(.68) }
+  #gate-lesson { padding: 8px 11px }
+  #lesson-text { font-size: 13px }
+  #entry-flash { top: 16% }
+}
+@media (max-width: 850px) {
+  #trace { transform: scale(.76) }
+  .gate-lab header a { padding-inline: 5px }
+  .gate-lab .instruments { transform: scale(.68) }
+  #entry-flash { font-size: 11px; left: 43% }
+  #gate-lesson { max-width: 34vw; padding: 10px }
+  .gate-lab footer span:nth-last-child(-n+2) { display: none }
+}
+@media (max-width: 750px) {
+  #entry-flash { display: none }
+}
+@media (max-width: 680px) {
+  #trace { top: 82px; transform: scale(.66) }
+  #gate-lesson { bottom: 166px; width: min(91vw,365px); max-width: none; padding: 8px 10px }
+  #lesson-text { font-size: 12px; line-height: 1.3 }
+  #lesson-title { margin-bottom: 4px; font-size: 11px }
+  #message-data { padding: 0; margin: 0; border: 0; font-size: 11px }
+  #message-data:not([hidden]) ~ * { display: none }
+  .gate-lab .prompt { bottom: 111px }
+  .gate-lab .prompt strong { padding: 7px 13px }
+  .gate-lab #hint { display: none }
+  .gate-lab .speed,.gate-lab .target { bottom: 39px }
+  .gate-lab .instruments { top: 154px; transform: scale(.58) }
+  .gate-lab header nav { flex-wrap: wrap; max-width: 155px }
+}
+@media (max-height: 567px) {
+  #trace { top: 10px; transform: scale(.68) }
+  #gate-lesson { bottom: 85px; max-width: 32vw }
+  #message-data:not([hidden]) ~ * { display: none }
+  .gate-lab footer { display: none }
+  .gate-lab .target,.gate-lab .speed { bottom: 14px }
+  .gate-lab .instruments { top: 117px; transform: scale(.58) }
+  .gate-lab .prompt { bottom: 21px }
+  #entry-flash { top: 19%; bottom: auto }
+}
+@media (max-width: 680px) and (max-height: 567px) {
+  #trace { top: 82px; transform: scale(.52) }
+  .gate-lab .instruments { top: 154px; transform: scale(.52) }
+  .gate-lab .prompt { bottom: 20px }
+  #step-once:not([hidden]) { display: block; margin-inline: auto }
+  #gate-lesson { display: none }
+}
+@media (max-height: 416px) {
+  #gate-plan { display: none }
+}
+@media (min-width: 751px) and (max-width: 1020px) {
+  #entry-flash { top: 131px; left: 48% }
+}
+@media (max-width: 470px) {
+  #trace { right: 9px; transform: scale(.58) }
+  .gate-lab .instruments { transform: scale(.53) }
+  .gate-lab .target { gap: 6px }
+  .gate-lab .target svg { width: 35px }
+  .gate-lab .target #distance { font-size: 20px }
+  .gate-lab .clock { padding-inline: 16px }
+}
+@media (max-width: 374px) {
+  #trace { transform: scale(.48) }
+  #gate-plan { height: 80px }
+  #gate-lesson { bottom: 161px }
+  .gate-lab header nav { max-width: 140px }
+  .gate-lab footer { bottom: 5px }
+  .gate-lab .instruments { transform: scale(.47) }
+  .gate-lab header h1 { font-size: 17px }
+  .gate-lab .track { width: 115px }
 }

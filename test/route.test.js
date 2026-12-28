@@ -1,35 +1,53 @@
 import assert from 'node:assert/strict'
 import test from 'node:test'
 import { newRun, tick } from '../src/simulation.js'
+import { corner, lap } from '../experiments/routes.js'
+
+function replay(commands) {
+  const run = newRun()
+  let next = 0
+  function advanceTo(end) {
+    while (next < end) tick(run, commands[next++])
+  }
+  return { run, advanceTo }
+}
 
 test('a forward run with strafes and two jumps reaches all three gates', () => {
-  const run = newRun()
-  // Hold W facing down the yard. Durations are ticks, jumps are single presses.
-  function hold(ticks, { right = 0, jump = false } = {}) {
-    for (let i = 0; i < ticks; i++) {
-      tick(run, { forward: 1, right, jump: jump && i === 0, yaw: 0 })
-    }
-  }
-
-  hold(160)
+  const { run, advanceTo } = replay(lap)
+  advanceTo(160)
   assert.equal(run.passed, 1)
-
-  hold(90, { right: -1 }) // A into the left lane
-  hold(20)
-  hold(125, { jump: true }) // Clear the first hurdle from about 2 m away
+  advanceTo(395)
   assert.equal(run.passed, 2)
-
-  hold(110, { right: 1 }) // D around the block
-  hold(15)
-  hold(55, { jump: true }) // Clear the second hurdle
-  hold(80, { right: 1 })
-  hold(40)
+  advanceTo(695)
   assert.equal(run.passed, 3)
 
   assert.equal(run.ticks, 666, 'reference lap duration in ticks')
   const finishTime = run.ticks
-  hold(10)
+  advanceTo(lap.length)
   assert.equal(run.ticks, finishTime)
+})
+
+test('a diagonal jump slides along the clay block and lands in the corner', () => {
+  const { run, advanceTo } = replay(corner)
+  const p = run.player
+  advanceTo(194)
+  assert.ok(!p.grounded && p.vy > 0 && p.vx > 0)
+  assert.equal(p.z, 1.32)
+  assert.equal(p.vz, 0)
+  const contactX = p.x
+
+  advanceTo(229)
+  assert.ok(!p.grounded && p.vy < 0 && p.x > contactX)
+  assert.equal(p.vx, 0)
+  assert.equal(p.x, 10.68)
+  assert.equal(p.z, 1.32)
+
+  advanceTo(corner.length)
+  assert.ok(p.grounded)
+  assert.equal(p.y, 0)
+  assert.equal(p.vy, 0)
+  assert.equal(p.x, 10.68)
+  assert.equal(p.z, 1.32)
 })
 
 test('skipping the first gate or waiting inside it cannot score another', () => {
