@@ -6,7 +6,8 @@ import { join } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { spawnSync } from 'node:child_process'
 import { randomUUID } from 'node:crypto'
-import { on } from 'node:events'
+import { on, once } from 'node:events'
+import { preview } from '../pages/preview.js'
 import { MessageChannel } from 'node:worker_threads'
 import { tracks, defaultLink, defaultInput } from '../src/race.js'
 import { room } from '../server/room.js'
@@ -25,7 +26,10 @@ test('Pages builds a closed set of browser files under a project subpath', async
   for (const path of seen) {
     const source = await readFile(join(dir, path), 'utf8')
     assert.doesNotMatch(source, /127\.0\.0\.1|localhost|\bfetch\(|['"]node:|\/race\/(?:join|input)/, path)
-    if (path.endsWith('.html')) assert.match(source, /connect-src 'none'/, path)
+    if (path === 'play.html') {
+      assert.match(source, /connect-src wss:\/\/strafe-lab-rooms\.givtaj\.workers\.dev\/v1\/play;/)
+      assert.match(source, /name="room-server" content="wss:\/\/strafe-lab-rooms\.givtaj\.workers\.dev\/v1\/play"/)
+    } else if (path.endsWith('.html')) assert.match(source, /connect-src 'none'/, path)
     const refs = path.endsWith('.html') ? /(?:src|href)="([^"]+)"/g :
       /(?:from\s+|new URL\()'(\.[^']+)'/g
     for (const [, ref] of source.matchAll(refs)) {
@@ -37,9 +41,9 @@ test('Pages builds a closed set of browser files under a project subpath', async
     }
   }
   for (const file of ['learn.html', 'match.html', 'prediction.html', 'portals.html',
-    'pages/worker.js', 'server/room.js', 'server/bot.js']) assert.ok(seen.has(file), file)
+    'play.html', 'src/invite.js', 'online/game.js', 'pages/worker.js', 'server/room.js', 'server/bot.js']) assert.ok(seen.has(file), file)
   const files = await readdir(dir, { recursive: true })
-  assert.deepEqual(files.sort(), [...seen, 'src', 'pages', 'server', '.nojekyll', 'LICENSE'].sort())
+  assert.deepEqual(files.sort(), [...seen, 'src', 'online', 'pages', 'server', '.nojekyll', 'LICENSE'].sort())
   assert.equal(await readFile(join(dir,'LICENSE'),'utf8'), await readFile(new URL('../LICENSE',import.meta.url),'utf8'))
   await writeFile(join(dir, 'unrelated.txt'), 'preserve')
   assert.notEqual(build().status, 0)
@@ -110,3 +114,19 @@ test('worker ports reject unknown maps, another seat’s input key and client po
       assert.equal(status, 400)
     }
   })
+
+test('invite preview serves only the supplied in-memory site on loopback', async t => {
+  const bundle = new Map([['index.html','home'],['play.html','invite'],['src/play.js','game']])
+  const server = preview(bundle)
+  server.listen(0,'127.0.0.1')
+  await once(server,'listening')
+  t.after(() => server.close())
+  const base = 'http://127.0.0.1:'+server.address().port+'/strafe-lab/'
+  assert.equal(await (await fetch(base)).text(),'home')
+  assert.equal(await (await fetch(base+'play.html?check=relay')).text(),'invite')
+  assert.equal((await fetch(base+'play.html',{headers:{Origin:'https://example.org'}})).status,403)
+  for (const path of ['online/worker.js','wrangler.jsonc','../play.html','src/../server/app.js']) {
+    assert.equal((await fetch(base+path)).status,404)
+  }
+  assert.equal((await fetch(base+'play.html',{method:'POST'})).status,404)
+})

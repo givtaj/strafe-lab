@@ -8,6 +8,7 @@
   "scripts": {
     "dev": "node server.js",
     "build:pages": "node pages/build.js",
+    "preview:invites": "node pages/build.js --preview",
     "test": "node --test",
     "bench": "node experiments/compare.js"
   }

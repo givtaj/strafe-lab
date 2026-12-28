@@ -2,7 +2,7 @@
 
 The [Lab guide](../guide.html) and [lesson viewer](../src/learn.js) draw the same [doorway models](../src/doorways.js). The guide passes only the camera offset into the first comparison. Visiting the guide opens no player seat and makes no request to a game launcher.
 
-[Sunwell](../src/main.js), [Switchback](../src/portals.js) and [Client prediction](../src/network.js) share a browser clock, input, movement, collision and WebGL helpers. [Two runners](../src/match.js) adds a separate clock in a browser worker on GitHub Pages or in Node on loopback. Each lesson owns its own instruments. The [OpenArena setup](roadmap.md#play-one-match-in-two-tabs) runs separately from this code.
+[Sunwell](../src/main.js), [Switchback](../src/portals.js) and [Client prediction](../src/network.js) share a browser clock, input, movement, collision and WebGL helpers. [Two runners](../src/match.js) adds a separate clock in a browser worker on GitHub Pages or in Node on loopback. [Play a friend](../src/play.js) connects to a dedicated room server over the internet when you create or join an invite. Each lesson owns its own instruments. The [OpenArena setup](roadmap.md#play-one-match-in-two-tabs) runs separately from this code.
 
 ## Command and clock
 
@@ -200,7 +200,7 @@ On one keyboard, press **T** in one tab and play in the other. The server moves 
 
 ### What runs on GitHub Pages?
 
-Pages serves static files. In [Two runners](https://givtaj.github.io/strafe-lab/match.html) and [Updraft](https://givtaj.github.io/strafe-lab/match.html?map=updraft), the server role moves to a [shared browser worker](../pages/worker.js). Tabs in the same browser profile can join the same map. A [message port](../pages/ports.js) carries each tab’s commands and snapshots. The [room](../server/room.js), 120 Hz movement, 20 Hz snapshots and bot are the same as in Node. The browser sends no race inputs to GitHub or localhost.
+Pages serves static files. Only [Play a friend](https://givtaj.github.io/strafe-lab/play.html) can open a secure WebSocket to the room service. The other pages keep `connect-src 'none'`. In [Two runners](https://givtaj.github.io/strafe-lab/match.html) and [Updraft](https://givtaj.github.io/strafe-lab/match.html?map=updraft), the server role moves to a [shared browser worker](../pages/worker.js). Tabs in the same browser profile can join the same map. A [message port](../pages/ports.js) carries each tab’s commands and snapshots. The [room](../server/room.js), 120 Hz movement, 20 Hz snapshots and bot are the same as in Node. The browser sends no race inputs to GitHub or localhost.
 
 Try **5** in one tab and **1** in the other. Sprint and brake. The first tab's predicted position leads its last snapshot, then the gap closes. Both tabs should agree on the final position. **Ack in** includes worker scheduling and simulated delay. It cannot tell you the ping to another player over the internet.
 
@@ -316,3 +316,52 @@ In Sunwell, use **Jump to** for the direct links below. The **Lab guide** link o
 14. Start T in one tab. In the other, switch V, P and I while strafing. Inspect with F, scrub and restore the first pose. Check the latest view stays fixed. Try J and L and change the buffer. Toggle B in the partner tab. Return to live play and compare the bot’s route with G.
 15. Leave the drill and run the three gates at 400 ms with jitter and loss. Compare the finish time in both tabs. Reconnect and check it stays fixed. A third tab should report a full room and join after a seat expires.
 16. From Sunwell or Two runners choose **Updraft**. Follow the [vertical route](#how-does-a-jump-pad-predict-a-landing) to finish. Restart and deliberately jump too soon. Check that landing on the floor preserves two beacons. Return to the span via a small pad and finish via the west lift. Check that **Open tab 2** keeps the map and that the two maps have independent seats.
+
+## How do two computers share a match?
+
+Open [Play a friend](https://givtaj.github.io/strafe-lab/play.html), choose a match and click **Create invite**. Click **Copy invite** and send the link to one friend. When both players choose **Ready**, the server starts a three-second countdown. **Practice with bots** runs the [same game](../online/game.js) on your own browser clock with the P2 seat empty. It opens no connection.
+
+### What the link carries
+
+The [invite client](../src/invite.js) connects to a fixed WebSocket endpoint. A server-generated random room ID goes after `#` in the link. It stays out of the web request for the page and the WebSocket URL. The client sends it in the first socket message. Anyone with the link can take an open seat. Share it as you would a private meeting link.
+
+The [room hub](../online/hub.js) issues a different ticket for reclaiming each seat. Only its owner receives it. Reloading uses per-tab session storage, and a successful reconnect rotates the ticket. An unexpected disconnect pauses a live match for up to 30 seconds. Once the seat expires, the remaining player returns to the lobby and can invite someone else. **Leave** gives up the seat immediately. A restart of the service can end all matches. Lobbies expire after ten idle minutes, rooms after 30 minutes total.
+
+### Try a network measurement
+
+1. Race Sunwell. Press **N** in both browsers. Strafe for two seconds and brake. Compare **ACK** and the ping in the top corner. The ping times a WebSocket echo from your browser to the server. ACK measures the interval from sampling a control to receiving a snapshot that acknowledges it. It also includes batching, waiting for simulation ticks and snapshot scheduling.
+2. Watch **PENDING** and **REPLAY Δ**. Each browser samples at 120 Hz, normally sending six controls in a batch. The [server](../online/protocol.js) consumes at most one per seat per tick. It substitutes neutral input on gaps and retires a backlog above 24 commands. [Prediction](../src/versus-client.js) restores the acknowledged pose from each 20 Hz snapshot, then replays remaining controls. The delta measures how far this moves the predicted pose. Pending commands can include stationary input.
+3. Watch the other runner. The [playback clock](../src/playback.js) aims for an 80 ms buffer behind arriving snapshots to smooth movement. This adds visual delay. It holds the latest pose if it runs out of samples. A respawn starts a new track. Neither browser receives a direct connection to the other computer.
+4. In Relay, fire across the center lane. The [server ray](../online/combat.js) must reach a player before a solid. For a moving target, it uses the displayed server tick, clamped to 24 stored ticks (200 ms), without crossing a respawn. The shooter can see a muzzle flash immediately. A hit marker and damage require the server response.
+
+The racers use the same movement and ordered triggers as the lab. Bodies pass through each other. [Flux and Nova](../online/bots.js) steer toward gates or ride the lifts. Relay gives each bot a patrol loop, a line-of-sight test, reaction time and aim error. A pulse deals 25 damage. The weapon can fire every 22 ticks. Respawn takes two seconds, with a one-second shield that drops when you shoot. Eight frags or three minutes ends Relay. Fewer deaths break a score tie, then the result is a draw. Races end after all four finish or at one minute. Results use the shared start tick, including time spent standing still.
+
+### Hosting and limits
+
+GitHub Pages hosts the [browser bundle](../pages/build.js). The separate [Cloudflare Worker](../online/worker.js) accepts only a WebSocket upgrade at `/v1/play` with the configured site origin. An origin check limits browser use and does not authenticate arbitrary clients. The [configuration](../wrangler.jsonc) binds one SQLite-backed Durable Object. A single hub runs up to six rooms with two human seats each. The server validates message sizes, types, sequences and input ranges. Clients cannot submit a position, score or victim.
+
+Active connections use standard WebSockets, so the object can incur duration usage while waiting in a lobby. [Daily reservations](../online/limits.js) limit admitted connections to 3,000 and incoming game messages to 360,000 per UTC day. The only persisted application record contains the day and two aggregate counters. An interrupted reservation can reduce the remaining allowance. The app keeps no player accounts or match archive. The hosting providers process requests under their own policies.
+
+Cloudflare applies its [WebSocket accounting](https://developers.cloudflare.com/durable-objects/platform/pricing/) to inbound messages. A three-minute match at 20 messages per second from each player sends about 7,200 control messages, equivalent to about 360 Durable Object requests before heartbeats and connection overhead. Actual use varies. These application limits cannot cap the account bill. In particular, incoming upgrades and rejected traffic can still consume resources. [Worker usage](https://developers.cloudflare.com/workers/platform/pricing/) and Durable Object allowances are shared with other applications. A [spending limit](https://developers.cloudflare.com/workers/platform/spend-management/) affects the whole account.
+
+### Test invites on loopback
+
+The normal `npm run dev` server remains independent. For the invite path use Node 22+ for the Wrangler tool and two terminals at the repository root. Start the local Worker first, with remote bindings disabled.
+
+```sh
+npx wrangler@4.173.1 dev --local --ip 127.0.0.1 --port 8787 --var SITE_ORIGIN:http://127.0.0.1:4189
+```
+
+In the other terminal, run `npm run preview:invites`. This serves an in-memory copy of the Pages site with the local WebSocket address. It writes no files into the publication directory. Restart it after editing browser files. Open [the local picker](http://127.0.0.1:4189/strafe-lab/play.html) and paste a new invite into a different browser profile. These loopback links work only on this computer.
+
+The optional [Chrome match check](../experiments/check-invites.js) opens two isolated contexts, creates its own invite and drives both players. Change `check=relay` to `check=sunwell` or `check=updraft` to test both finish times, both bots and a rematch. The [recovery check](../experiments/check-invite-recovery.js) requires the local preview. It disconnects its own guest socket during play and forces WebGL context loss on the host.
+
+```sh
+playwright-cli --session invites open 'http://127.0.0.1:4189/strafe-lab/play.html?check=relay' --browser chrome
+playwright-cli --session invites run-code --filename experiments/check-invites.js
+playwright-cli --session invites goto http://127.0.0.1:4189/strafe-lab/play.html
+playwright-cli --session invites run-code --filename experiments/check-invite-recovery.js
+playwright-cli --session invites close
+```
+
+Stop the preview and emulator with Ctrl+C. A regular `npm run build:pages` always targets the hosted Worker. Publishing the site and deploying the Worker are separate operations requiring explicit approval.

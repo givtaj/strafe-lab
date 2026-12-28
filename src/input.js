@@ -4,19 +4,19 @@ const controls = new Set(['KeyW','KeyA','KeyS','KeyD','Space','KeyR',
   'ArrowLeft','ArrowRight','ArrowUp','ArrowDown','Escape'])
 
 export function bindControls(canvas, {
-  wake, pause, restart, actions = {}, walk = false, eliminateButton, mode, enabled = () => true,
+  wake, pause, restart, actions = {}, walk = false, fire = false, eliminateButton, mode, enabled = () => true,
 }) {
   const doc = canvas.ownerDocument
   const win = doc.defaultView
   const keys = new Set()
-  let jump = false, eliminate = false, drag = null
+  let jump = false, shot = false, eliminate = false, drag = null
   const view = { yaw: 0, pitch: -.075 }
   const locked = () => doc.pointerLockElement === canvas
   const ready = () => !doc.hidden && enabled()
   const held = code => Number(keys.has(code))
   function clear() {
     keys.clear()
-    jump = false
+    jump = shot = false
     eliminate = false
     drag = null
   }
@@ -35,7 +35,9 @@ export function bindControls(canvas, {
     if (e.key === 'Meta' || e.metaKey) return clear()
     const sprint = walk && (e.code === 'ShiftLeft' || e.code === 'ShiftRight')
     const action = Object.hasOwn(actions, e.code) && actions[e.code]
-    if (!controls.has(e.code) && !action && !sprint && !(eliminateButton && e.code === 'KeyK')) return
+    const shoot = fire && e.code === 'KeyF'
+    if (!controls.has(e.code) && !action && !sprint && !shoot && !(eliminateButton && e.code === 'KeyK')) return
+    if (e.code === 'KeyR' && !restart && !action) return
     if (!ready() || e.ctrlKey || e.altKey || e.isComposing || e.defaultPrevented) return
     if (!locked()) {
       const { tagName, type, isContentEditable } = e.target
@@ -61,6 +63,7 @@ export function bindControls(canvas, {
     }
     keys.add(e.code)
     if (e.code === 'Space') jump = true
+    if (shoot) shot = true
     if (e.code === 'KeyK') eliminate = true
     wake()
   })
@@ -85,7 +88,15 @@ export function bindControls(canvas, {
 
   // A click requests capture. A deliberate drag works even without that permission.
   canvas.addEventListener('mousedown', e => {
-    if (e.button !== 0 || locked() || !ready()) return
+    if (e.button !== 0 || !ready()) return
+    if (locked()) {
+      if (fire) {
+        keys.add('Mouse0')
+        shot = true
+        wake()
+      }
+      return
+    }
     drag = { x: e.clientX, y: e.clientY, moved: false }
     wake()
   })
@@ -103,7 +114,9 @@ export function bindControls(canvas, {
     wake()
   })
   doc.addEventListener('mouseup', e => {
-    if (e.button !== 0 || !drag) return
+    if (e.button !== 0) return
+    keys.delete('Mouse0')
+    if (!drag) return
     const capture = !drag.moved
     drag = null
     if (!capture || !ready()) return
@@ -128,6 +141,11 @@ export function bindControls(canvas, {
       cmd.forward *= scale
       cmd.right *= scale
     }
+    if (fire) {
+      cmd.fire = shot || keys.has('KeyF') || keys.has('Mouse0')
+      cmd.pitch = view.pitch
+      shot = false
+    }
     jump = false
     if (eliminate) cmd.eliminate = true
     eliminate = false
@@ -137,5 +155,5 @@ export function bindControls(canvas, {
     suspend()
     if (locked()) doc.exitPointerLock()
   }
-  return { view, sample, stop, active: () => keys.size > 0 || jump || eliminate }
+  return { view, sample, stop, clear, active: () => keys.size > 0 || jump || shot || eliminate }
 }

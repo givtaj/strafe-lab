@@ -89,6 +89,9 @@ export function sampleAt(history, tick) {
   while (i > 0 && history[i-1].tick >= target) i--
   const a = history[Math.max(0, i-1)], b = history[i]
   const mix = b === a ? 1 : (target - a.tick) / (b.tick - a.tick)
+  if (a.players) {
+    return { tick:target, players:a.players.map((p,i) => between(p,b.players[i],mix)) }
+  }
   return {
     tick: target, start: a.tick, end: b.tick, mix,
     runners: a.runners.map((p, index) => between(p, b.runners[index], mix)),

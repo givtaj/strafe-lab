@@ -180,3 +180,28 @@ export const walls = cells.map(({ x0, x1, z0, z1, height }, i) => {
     { min: [x0, height, z0], max: [x1, height + .25, z1] })
   return faces
 })
+
+// Relay. Keep the two spawn lanes open at eye height. The four towers
+// break diagonal sightlines. Each corner pad leads onto a real side deck.
+const yard = []
+function relayBox(material, x, z, w, d, h, bottom = 0) {
+  yard.push({ material, min: [x-w/2,bottom,z-d/2], max: [x+w/2,h,z+d/2] })
+}
+relayBox('floor', 0,0,30,26,0,-1)
+relayBox('hub', 0,0,3.8,3.8,.85)
+const lifts = []
+for (const side of [-1,1]) {
+  relayBox('wall', 15.5*side,0,1,28,6.25)
+  relayBox('wall', 0,13.5*side,30,1,6.25)
+  relayBox('deck', 13.25*side,0,3.5,13,3.6)
+  for (const end of [-1,1]) {
+    relayBox('tower', side*5.35,end*5.35,2.7,2.7,3.3)
+    lifts.push(pad('Rail', side*12.7,0,end*10,1.2, side*13,end*4.5))
+  }
+}
+
+export const relay = {
+  id: 'relay', name: 'Relay', solids: yard, pads: lifts,
+  starts: [[-2,10],[2,-10],[-9,0],[9,0],[-9,-9],[9,9],[-9,9],[9,-9]]
+    .map(([x,z],i) => ({ x, y: 0, z, yaw: i < 2 ? i*Math.PI : Math.atan2(-x,z) })),
+}

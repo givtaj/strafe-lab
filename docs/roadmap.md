@@ -13,6 +13,7 @@ Open the [Lab guide](https://givtaj.github.io/strafe-lab/guide.html). At 1.60 m 
 | [M1–M4](#phase-1--compare-and-practise-locally) · movement, collision, visibility and events | Walk the original levels and inspect each decision. The models illustrate a technique without claiming historical engine parity. |
 | [M5](#m5--client-and-server-snapshots) · one tab | Replay the inputs missing from a simulated server snapshot. |
 | [M6](#m6--two-runners-and-a-bot) · two tabs | Race in a shared browser worker or on a local Node server. Compare prediction and interpolation at chosen delays on Sunwell and Updraft. |
+| [Online play](#play-a-friend-online) · two computers | Compare the local prediction, actual server acknowledgements and delayed opponents in an original free-for-all or race. |
 | [M7](#m7--rust-and-webassembly-optional) · optional study | The proposed Rust movement port is still open. The ioquake3 browser client has its own WebAssembly build. |
 | [M8](#play-one-match-in-two-tabs) · separate installation | A configured Mac can play a real local ioquake3 match with free OpenArena data. The [retail session](#remaining-retail-session) still needs each player’s own game data and an approved private connection. |
 
@@ -92,6 +93,14 @@ Read Quake III’s [snapshot transitions](https://github.com/id-Software/Quake-I
 **Experiment** — Set 600 ms of added delay and press **V**. Which camera leaves the pad first? Compare your immediate Y reading with the server’s beacon count. Try steering during the 1.10 s flight. Then pause the view with **F** while the orange bot is airborne. Scrub between two updates and calculate its displayed height. [Walkthrough and check](architecture.md#how-does-a-jump-pad-predict-a-landing)
 
 Compare Quake III’s [push trigger](https://github.com/id-Software/Quake-III-Arena/blob/master/code/game/g_trigger.c#L180-L191) with [prediction of trigger contact](https://github.com/id-Software/Quake-III-Arena/blob/master/code/cgame/cg_predict.c#L345-L360). Here both browser and Node test the feet against a disk and compute an arc for the lab’s fixed tick rate. The geometry, timing and bot route are independent teaching choices. Playing the actual Tourney 4 map belongs to the separate game session in M8.
+
+### Play a friend online
+
+Use [an invite](https://givtaj.github.io/strafe-lab/play.html) to put the M5 and M6 ideas into a real match. In Relay, watch for the colored markers above opponents and the shield ring on a fresh spawn. Strafe between the towers, ride the lifts and use the cross lane to take a shot. The server tests a ray against walls and recent player positions. In the two races, only the server awards checkpoints. Both bots now compete for a result.
+
+Press **N** on each computer. Compare **ACK** with the ping during a strafe and the displayed replay correction after braking. In [Two runners](https://givtaj.github.io/strafe-lab/match.html), try to reproduce that delay with the slider. The [experiment notes](architecture.md#how-do-two-computers-share-a-match) explain which parts of each measurement are comparable.
+
+This branch of the lab uses original Strafe Lab gameplay. The separate ioquake3 and retail sessions below have their own engine and data requirements.
 
 ### M7 · Rust and WebAssembly (optional)
 

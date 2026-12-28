@@ -1,6 +1,6 @@
 # Strafe Lab
 
-[**▶ Play Strafe Lab**](https://givtaj.github.io/strafe-lab/) · [Lab guide](https://givtaj.github.io/strafe-lab/guide.html) · [Compare the games](https://givtaj.github.io/strafe-lab/learn.html)
+[**▶ Play Strafe Lab**](https://givtaj.github.io/strafe-lab/) · [**Play a friend online**](https://givtaj.github.io/strafe-lab/play.html) · [Lab guide](https://givtaj.github.io/strafe-lab/guide.html) · [Compare the games](https://givtaj.github.io/strafe-lab/learn.html)
 
 Open the course in a desktop browser with WebGL 2. No installation or sign-in required. Click to aim, move with **WASD** and jump with **Space**.
 
@@ -16,6 +16,18 @@ Strafe Lab is a playable guide to the techniques behind **Quake, Half-Life, Coun
 [**Download Air Time**](https://github.com/givtaj/strafe-lab/releases/download/v0.1.0-alpha.1/Strafe-Lab-Air-Time-720p.mp4) · 38 seconds · 720p60 · 23 MB
 
 Recorded in Chrome with scripted controls. The edit adds timing graphics, sound effects and a half-speed replay.
+
+## Play a friend online
+
+1. Open [**Play a friend**](https://givtaj.github.io/strafe-lab/play.html) on your computer. Choose **Frag match**, **Sunwell race** or **Updraft race**.
+2. Select **Create invite** and **Copy invite**. Send the whole link to one friend. Keep the room open while they join on their computer.
+3. Both choose **Ready**. After the countdown, compete with each other and two bots, Flux and Nova. Choose **Rematch** to use the same room again.
+
+**Relay** is an original free-for-all. Click to capture the mouse and hold the left button to fire, or drag to look and press **F**. Four hits score a frag. First to eight wins, with a three-minute limit. **Sunwell** uses the three-gate racing course without hurdles. In **Updraft**, let go of movement keys on launch, take the right pad on the span and jump left across the upper gap.
+
+Press **N** for network stats, **M** for sound and **Esc** to release the mouse. **Practice with bots** runs locally in the browser. The [invite experiment](docs/architecture.md#how-do-two-computers-share-a-match) explains the server, room limits and what the numbers mean.
+
+Invite links grant access to an open seat. Share privately. Idle lobbies expire after ten minutes, empty rooms close after a short reconnect window and rooms last up to 30 minutes. Use a desktop browser with WebGL 2 and a connection that allows secure WebSockets.
 
 ## First lap
 
@@ -48,9 +60,10 @@ Compare [air steering](https://givtaj.github.io/strafe-lab/learn.html#steering),
 
 ## What's included
 
+- **Play a friend** · Two computers, two bots and a shared game server. The online maps, graphics, bots, pulse weapon and sounds are original Strafe Lab content.
 - **Browser lab** · Five comparisons and six activities. A shared browser worker runs the two-tab races and the bot. If shared workers are unavailable, you can still play both courses solo with the bot. Delay, jitter and packet loss are simulated.
 - **Separate experiment** · The local version’s OpenArena lobby requires a [separately configured Mac running ioquake3](docs/roadmap.md#play-one-match-in-two-tabs). The engine, launcher, OpenArena data and retail game assets are outside this repository.
-- **Alpha limits** · Tested with automated input in desktop Chrome. Two-tab races run on one computer. Touch controls, internet multiplayer and a two-person playtest remain outside this alpha.
+- **Alpha limits** · Tested with automated input in desktop Chrome. The two-tab lessons stay on one computer. Use the invite page for internet play. Touch controls and a two-person playtest remain unverified.
 
 ## Run locally
 
@@ -63,6 +76,8 @@ npm run dev
 ```
 
 Open [Sunwell](http://127.0.0.1:4178/) to play or the [Lab guide](http://127.0.0.1:4178/guide.html) to pick an experiment. If port 4178 is busy, use `PORT=0 npm run dev` on macOS or Linux and follow the printed address. Stop the server with Ctrl+C.
+
+The local lab stays on loopback. To test invites locally, run the [separate room emulator and site build](docs/architecture.md#test-invites-on-loopback).
 
 <details>
 <summary>Run the first alpha from a verified ZIP</summary>
@@ -77,7 +92,7 @@ shasum -a 256 -c SHA256SUMS &&
   npm run dev
 ```
 
-The checksum file covers the browser ZIP and verification report. The original archive predates the Pages build, public README and license file. GitHub generates the source archives separately.
+The checksum file covers the browser ZIP and verification report. The original archive predates the Pages build, online rooms, public README and license file. GitHub generates the source archives separately.
 
 </details>
 

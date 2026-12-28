@@ -234,3 +234,49 @@ test('a failed graphics rebuild keeps gameplay blocked and shows a recovery acti
   assert.ok(!graphics.ready && !alert.hidden)
   assert.match(alert.textContent, /Reload/)
 })
+
+test('shots require capture or F, include quick taps and clear on loss of control', () => {
+  const { input, press, win, doc, canvas } = setup({ fire:true })
+  const down = () => canvas.dispatchEvent(Object.assign(new Event('mousedown'),{ button:0 }))
+  const up = () => doc.dispatchEvent(Object.assign(new Event('mouseup'),{ button:0 }))
+  down()
+  up()
+  assert.equal(input.sample().fire,false)
+  doc.pointerLockElement = canvas
+  down()
+  up()
+  assert.equal(input.sample().fire,true)
+  assert.equal(input.sample().fire,false)
+  for (const reason of ['blur','pointerlockchange','visibilitychange']) {
+    down()
+    press('KeyF')
+    assert.ok(input.sample().fire)
+    assert.ok(input.sample().fire)
+    doc.hidden = reason === 'visibilitychange'
+    if (reason === 'pointerlockchange') doc.pointerLockElement = null
+    const target = reason === 'blur' ? win : doc
+    target.dispatchEvent(new Event(reason))
+    assert.equal(input.sample().fire,false)
+    doc.hidden = false
+    doc.pointerLockElement = canvas
+  }
+  press('KeyF')
+  win.dispatchEvent(Object.assign(new Event('keyup'),{ code:'KeyF' }))
+  assert.ok(input.sample().fire)
+  assert.equal(input.sample().fire,false)
+  press('KeyR')
+  assert.equal(input.active(),false)
+})
+
+test('respawn clears fire and jump without forcing a new pointer capture', () => {
+  const {input,doc,press,canvas} = setup({fire:true})
+  doc.pointerLockElement = canvas
+  press('Space')
+  press('KeyF')
+  input.clear()
+  assert.equal(input.active(),false)
+  assert.equal(doc.pointerLockElement,canvas)
+  const cmd = input.sample()
+  assert.equal(cmd.fire,false)
+  assert.equal(cmd.jump,false)
+})

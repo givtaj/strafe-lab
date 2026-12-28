@@ -57,6 +57,8 @@ header b { margin-inline: 5px }
   background: #0c1921ed;
 }
 .launch > a { color: var(--signal) }
+.launch > a.invite { background:var(--signal); color:var(--ink); text-shadow:none }
+.launch > a.invite:hover { background:white }
 .launch summary::-webkit-details-marker { display: none }
 .launch summary::after { content: ' ▾' }
 .launch details[open] summary::after { content: ' ▴' }

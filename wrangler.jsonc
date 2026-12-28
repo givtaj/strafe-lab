@@ -1,0 +1,16 @@
+{
+  "name": "strafe-lab-rooms",
+  "main": "online/worker.js",
+  "compatibility_date": "2025-11-01",
+  "workers_dev": true,
+  "preview_urls": false,
+  "observability": { "enabled": false },
+  "vars": { "SITE_ORIGIN": "https://givtaj.github.io" },
+  "ratelimits": [
+    { "name": "OPENS", "namespace_id": "783461529", "simple": { "limit": 90, "period": 60 } }
+  ],
+  "durable_objects": {
+    "bindings": [{ "name": "ROOMS", "class_name": "MatchHub" }]
+  },
+  "migrations": [{ "tag": "v1", "new_sqlite_classes": ["MatchHub"] }]
+}

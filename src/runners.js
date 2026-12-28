@@ -80,7 +80,7 @@ export function figures(world) {
     }
   }
 
-  function runner(p, color, recorded = false) {
+  function runner(p, color, recorded = false, armed = false) {
     if (!p) return
     if (!recorded) {
       let floor = 0
@@ -134,16 +134,28 @@ export function figures(world) {
       const shoulder = [sign*.263,1.34+bob,lean]
       const elbow = [sign*.335,1.067+bob,lean+.057+swing*.19]
       const hand = [sign*.29, .938+bob+pace*.18-swing*.09,lean-.142+swing*.25]
+      if (armed) {
+        elbow[2] = lean-.09
+        hand[0] = sign < 0 ? .045 : .155
+        hand[1] = 1.26+bob
+        hand[2] = lean-(sign < 0 ? .55 : .32)
+      }
       part(shoulder,elbow,.136,.152,dark)
       part([sign*.253,1.43+bob,lean],blend(shoulder,elbow,.45),.204,.238,color,0,.9)
       part(elbow,hand,.149,.158,light,0,.77)
       part(blend(elbow,hand,.68),hand,.135,.137,color,4)
       part(hand,[hand[0],hand[1]-.11,hand[2]-.044],.137,.147,dark)
     }
+    if (armed) {
+      const rail = t => [.132,1.34+bob+t*Math.sin(p.pitch),lean-.24-t*Math.cos(p.pitch)]
+      part(rail(-.09),rail(.54),.17,.155,dark)
+      part(rail(.11),rail(.29),.189,.17,color)
+      part(rail(.47),rail(.51),.18,.172,color,4)
+    }
     if (!recorded) gem(2.035,.10,color)
   }
 
-  return function build(other, bot, ghostPose) {
+  function build(other, bot, ghostPose) {
     n = 0
     for (const [i, pickup] of pickups.entries()) {
       if (i === 2 && world.pads.length) continue
@@ -165,4 +177,32 @@ export function figures(world) {
     if (ghostPose) runner(ghostPose,0xc3a3ff,true)
     return data.subarray(0,n)
   }
+  // The online arena uses the same articulated bodies without the
+  // navigation experiment's pickup markers or translucent recording.
+  build.party = (players, eye, frag, colors, traces, tick) => {
+    n = 0
+    for (const p of players) {
+      if (!p || p.out || p.finish || p.id === eye.id || Math.hypot(p.x-eye.x,p.y-eye.y,p.z-eye.z) < .51) continue
+      runner(p,colors[p.id],false,frag)
+      if (p.shield > tick) ring(.55,.085,light)
+    }
+    at({ x:0, y:0, z:0 })
+    for (const shot of traces) {
+      const delta = tick-shot.tick
+      if (delta > 10 || delta < 0) continue
+      const color = colors[shot.by]
+      const a = shot.from.slice(), b = shot.end
+      a[1] -= .21
+      const radius = .034*(1-delta/12)
+      if (shot.by !== eye.id) part(a,b,radius,radius,color,4)
+      // Tiny sparks at the first impact, with the same depth test as players.
+      for (let i=0; i<5; i++) {
+        const angle = 2.4*i+shot.tick
+        const tip = t => [b[0]+Math.cos(angle)*t,b[1]+(i*.27-.35)*t,b[2]+Math.sin(angle)*t]
+        part(tip(delta*.027),tip(delta*.027+.11),radius,radius,i%2 ? light : color,4,.3)
+      }
+    }
+    return data.subarray(0,n)
+  }
+  return build
 }

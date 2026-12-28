@@ -184,6 +184,7 @@ function bakeSun(gl, count) {
   gl.bindFramebuffer(gl.FRAMEBUFFER, null)
   gl.deleteFramebuffer(target)
   gl.deleteProgram(program)
+  return map
 }
 
 // A soft contact shadow around each solid's footprint anchors it to the floor.
@@ -207,9 +208,11 @@ function bakeContact(gl, world) {
     }
   }
   gl.activeTexture(gl.TEXTURE2)
-  gl.bindTexture(gl.TEXTURE_2D, gl.createTexture())
+  const map = gl.createTexture()
+  gl.bindTexture(gl.TEXTURE_2D, map)
   gl.texImage2D(gl.TEXTURE_2D, 0, gl.R8, size, size, 0, gl.RED, gl.UNSIGNED_BYTE, pixels)
   gl.generateMipmap(gl.TEXTURE_2D)
+  return map
 }
 
 function attributes(gl) {
@@ -237,13 +240,18 @@ function dynamicLayer(gl) {
   gl.bindBuffer(gl.ARRAY_BUFFER, buffer)
   attributes(gl)
   gl.bindVertexArray(null)
-  return vertices => {
+  function draw(vertices) {
     gl.bindVertexArray(vao)
     gl.bindBuffer(gl.ARRAY_BUFFER, buffer)
     gl.bufferData(gl.ARRAY_BUFFER, vertices, gl.STREAM_DRAW)
     gl.drawArrays(gl.TRIANGLES, 0, vertices.length / 12)
     gl.bindVertexArray(null)
   }
+  draw.dispose = () => {
+    gl.deleteBuffer(buffer)
+    gl.deleteVertexArray(vao)
+  }
+  return draw
 }
 
 export function viewport(canvas) {
@@ -271,8 +279,9 @@ export function renderer(canvas, world = solids, style = null) {
   mesh.set(sensors, scene.length)
   const count = scene.length / 12
   const gl = uploadMesh(canvas, mesh)
-  bakeSun(gl, count)
-  if (!style) bakeContact(gl, world)
+  const buffer = gl.getParameter(gl.ARRAY_BUFFER_BINDING)
+  const depths = bakeSun(gl, count)
+  const contact = style ? null : bakeContact(gl, world)
   gl.enable(gl.BLEND)
   gl.blendFunc(gl.SRC_ALPHA, gl.ONE_MINUS_SRC_ALPHA)
   const program = makeProgram(gl, style?.fragment ?? fragment)
@@ -282,9 +291,11 @@ export function renderer(canvas, world = solids, style = null) {
     uniforms[name] = gl.getUniformLocation(program, name)
   }
   gl.activeTexture(gl.TEXTURE0)
-  gl.bindTexture(gl.TEXTURE_2D, gl.createTexture())
+  const stencil = gl.createTexture()
+  gl.bindTexture(gl.TEXTURE_2D, stencil)
   gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, style ? style.atlas() : stencilAtlas())
   gl.generateMipmap(gl.TEXTURE_2D)
+  if (style?.rooftop) gl.uniform1i(gl.getUniformLocation(program, 'rooftop'), 1)
   gl.uniform1i(uniforms.stencil, 0)
   gl.uniform1i(uniforms.depths, 1)
   gl.uniform1i(uniforms.contact, 2)
@@ -308,7 +319,7 @@ export function renderer(canvas, world = solids, style = null) {
     }
   }
 
-  return function draw(eye, {yaw,pitch}, passed, armed = passed, show = false, compare = null, layers = null, seconds = 0) {
+  function draw(eye, {yaw,pitch}, passed, armed = passed, show = false, compare = null, layers = null, seconds = 0, held = null) {
     const { x, y, z } = eye
     const { w, h } = viewport(canvas)
     if (!layers && last.x === x && last.y === y && last.z === z && last.yaw === yaw &&
@@ -326,7 +337,18 @@ export function renderer(canvas, world = solids, style = null) {
     gl.clear(gl.DEPTH_BUFFER_BIT | gl.COLOR_BUFFER_BIT)
     // Both eyes share the level, orientation and confirmed gate lights.
     // The viewports never overlap, so a single depth clear covers both.
-    if (!compare) camera(eye, 0, 0, w, h, show, layers?.[0])
+    if (!compare) {
+      camera(eye, 0, 0, w, h, show, layers?.[0])
+      // A separate depth pass keeps the view model clear of nearby walls.
+      if (held) {
+        gl.clear(gl.DEPTH_BUFFER_BIT)
+        gl.uniform3f(uniforms.eye,...held.offset)
+        gl.uniform3f(uniforms.forward,0,0,-1)
+        gl.uniform3f(uniforms.right,1,0,0)
+        dynamic ??= dynamicLayer(gl)
+        dynamic(held.mesh)
+      }
+    }
     else if (stackedViews(canvas)) {
       const half = Math.floor(h/2)
       camera(eye, 0, half, w, h-half, show, layers?.[0])
@@ -337,4 +359,14 @@ export function renderer(canvas, world = solids, style = null) {
       camera(compare, half, 0, w-half, h, show, layers?.[1])
     }
   }
+  // The invite picker can replace the entire level on the same canvas.
+  draw.dispose = () => {
+    dynamic?.dispose()
+    gl.deleteBuffer(buffer)
+    gl.deleteTexture(depths)
+    gl.deleteTexture(stencil)
+    if (contact) gl.deleteTexture(contact)
+    gl.deleteProgram(program)
+  }
+  return draw
 }

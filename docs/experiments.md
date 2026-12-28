@@ -2,7 +2,7 @@
 
 [Play Sunwell](https://givtaj.github.io/strafe-lab/) or [choose an experiment](https://givtaj.github.io/strafe-lab/guide.html) in your browser. The links below open the hosted lab. For the [local Node version](../README.md#run-locally), use **Jump to** in the running lab.
 
-[Comparisons](#start-with-a-peek) · [Sunwell](#play-sunwell) · [Switchback](#walk-through-switchback) · [Triggers](#walk-through-a-trigger) · [Prediction](#feel-the-lag) · [Two runners](#race-in-two-tabs) · [Updraft](#climb-updraft)
+[Comparisons](#start-with-a-peek) · [Sunwell](#play-sunwell) · [Switchback](#walk-through-switchback) · [Triggers](#walk-through-a-trigger) · [Prediction](#feel-the-lag) · [Two runners](#race-in-two-tabs) · [Updraft](#climb-updraft) · [Online](#play-a-friend)
 
 ## Start with a peek
 
@@ -97,3 +97,11 @@ Try **5** for 600 ms of added round trip and **V** for two views. Compare the tw
 ## Beyond the browser lab
 
 The [OpenArena experiment](roadmap.md#play-one-match-in-two-tabs) uses a separate Mac installation. The local Node server only hosts the Strafe Lab activities listed above.
+
+## Play a friend
+
+Choose [Frag match](https://givtaj.github.io/strafe-lab/play.html), create an invite and send the copied link to one friend. Both press **Ready**. Click to aim. Hold the left mouse button or **F** to fire. **Space** jumps, **M** toggles sound, **Esc** releases the mouse and **H** shows the controls.
+
+Try holding the crosshair on a tower as a bot steps behind it. The flashes continue but the hit markers stop. Step sideways to open the angle. The [server tests the closest impact](architecture.md#how-do-two-computers-share-a-match), including the wall. Watch the damage arc to decide where to look next.
+
+For a race, choose **Sunwell race** or **Updraft race** before creating the invite. Press **N** and compare the ping with the time to acknowledge a movement command. Both players get the same list of finish times. Try beating Flux on the second run. **Rematch** keeps everyone in the same room.

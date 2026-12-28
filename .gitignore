@@ -3,6 +3,8 @@ node_modules/
 output/
 .playwright-cli/
 .env*
+.dev.vars*
+.wrangler/
 *.log
 
 # Local game installations, data archives and demos stay outside the lab.
