@@ -20,7 +20,22 @@ async function checkInviteRecovery(page) {
       p.on('pageerror',e=>errors.push(e.message))
       p.on('console',e=>{ if (e.type()==='error') errors.push(e.text()) })
     }
-    await a.goto(base)
+    // Keep the entry module in flight as it can be on a cold public visit.
+    // A visible Create button before the handlers attach would lose a click.
+    let resume
+    const loading = new Promise(resolve => { resume = resolve })
+    await a.route('**/src/play.js*',async route => {
+      await loading
+      await route.continue()
+    },{ times:1 })
+    await a.goto(base,{ waitUntil:'commit' })
+    try {
+      await a.locator('#loading').waitFor()
+      check(await a.locator('#choose').isHidden(),'Early match controls')
+    } finally { resume() }
+    await a.locator('#create').waitFor()
+    result.coldStart = await a.locator('#loading').isHidden()
+    check(result.coldStart,'Loading message stayed visible')
     for (let i=0; i<4; i++) {
       for (const mode of ['sunwell','updraft','relay']) {
         await a.locator('[data-mode="'+mode+'"]').click()

@@ -57,6 +57,7 @@ async function checkGuide(page) {
   const paths = ['/', '/portals.html', '/?triggers', '/prediction.html', '/match.html', '/match.html?map=updraft']
   for (const [i,path] of paths.entries()) {
     await page.locator('.experiment').nth(i).click()
+    await page.waitForLoadState('load')
     check(page.url() === new URL('.' + path, base).href, 'Wrong destination for ' + path)
     if (path.startsWith('/match')) {
       await page.waitForFunction(() => document.getElementById('status').textContent === 'Live', null, {timeout: 5000})
@@ -67,9 +68,10 @@ async function checkGuide(page) {
     await guide.click()
     await page.locator('#offset').waitFor()
   }
-  const expected = site ? 'https://github.com/givtaj/strafe-lab#run-locally' : 'http://127.0.0.1:41790/'
+  const expected = site ? 'play.html' : 'http://127.0.0.1:41790/'
   check(await page.locator('aside a').getAttribute('href') === expected, 'Guide footer link')
   await page.locator('.play').click()
+  await page.waitForLoadState('load')
   const menu = page.locator('summary')
   await menu.focus()
   await key.press('Space')
