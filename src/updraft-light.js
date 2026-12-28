@@ -8,6 +8,7 @@ in vec2 tex;
 flat in int surface;
 uniform vec3 eye;
 uniform int progress;
+uniform bool rooftop;
 uniform float seconds;
 uniform sampler2D stencil;
 uniform sampler2DShadow depths;
@@ -28,6 +29,16 @@ float band(float x, float centre, float radius) {
   return 1.-smoothstep(radius-aa*.5,radius+aa*.5,abs(x-centre));
 }
 vec3 sky(vec3 ray) {
+  if (rooftop) {
+    vec3 sky = mix(vec3(1.,.51,.27),vec3(.49,.26,.56),smoothstep(.10,.51,ray.y));
+    sky = mix(sky,vec3(.022,.048,.21),smoothstep(.42,.85,ray.y));
+    // A banded solar disk above each end of the arena.
+    float d = length(vec2(ray.x+.41*sign(ray.z),ray.y-.37));
+    float bright = 1.-smoothstep(.136,.138,d);
+    bright *= step(.22,fract(ray.y*57.)) + step(.45,ray.y);
+    sky += vec3(.97,.48,.12)*exp(-d*6.);
+    return mix(sky,vec3(1.,.99,.70),min(1.,bright));
+  }
   vec3 dusk = mix(vec3(.74,.37,.45),vec3(.29,.26,.56),smoothstep(.07,.49,ray.y));
   vec3 base = mix(dusk,vec3(.022,.049,.18),smoothstep(.35,.91,ray.y));
   vec2 space = ray.xz/(ray.y+.28);
@@ -135,12 +146,21 @@ void main() {
   // Low frequency spill from the two lift bays, service grilles and iris.
   vec3 p=vec3(abs(world.x),world.y,world.z);
   vec3 side=world.x<0. ? plum : aqua;
-  lit+=side*(.42*light((p-vec3(13.9,5.,-.5))*vec3(.71,.21,.10)));
-  lit+=gold*(1.55*light((p-vec3(0.,10.8,-13.6))*.55));
-  lit+=aqua*.46*light((p-vec3(0.,.25,7.1))*.87);
-  lit+=aqua*.46*light((p-vec3(8.,3.9,-.75))*.87);
-  lit+=aqua*.30*light((p-vec3(8.,.25,-5.15))*.9);
-  lit+=gold*.25*light((p-vec3(4.65,.55,-.65))*.72);
+  if (rooftop) {
+    vec3 hue = world.z < 0. ? aqua : vec3(1.,.36,.16);
+    lit += .23*hue*light((abs(world)-vec3(0.,2.8,12.95))*vec3(.26,.65,1.));
+    lit += .46*hue*light((abs(world)-vec3(5.35,1.,5.35))*.61);
+    lit += .53*aqua*light((abs(world)-vec3(12.7,.1,10.))*.83);
+    lit += .25*vec3(.99,.62,.22)*light(world*.44);
+    lit += base*vec3(.24,.146,.11)*max(n.y,0.);
+  } else {
+    lit+=side*(.42*light((p-vec3(13.9,5.,-.5))*vec3(.71,.21,.10)));
+    lit+=gold*(1.55*light((p-vec3(0.,10.8,-13.6))*.55));
+    lit+=aqua*.46*light((p-vec3(0.,.25,7.1))*.87);
+    lit+=aqua*.46*light((p-vec3(8.,3.9,-.75))*.87);
+    lit+=aqua*.30*light((p-vec3(8.,.25,-5.15))*.9);
+    lit+=gold*.25*light((p-vec3(4.65,.55,-.65))*.72);
+  }
   if (surface==0) lit+=base*.28;
   if (surface==2 && n.y>.5) {
     float boundary=min(14.-p.x,14.-abs(p.z));
