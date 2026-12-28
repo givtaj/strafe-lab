@@ -29,6 +29,10 @@ test('Pages builds a closed set of browser files under a project subpath', async
     if (path === 'play.html') {
       assert.match(source, /connect-src wss:\/\/strafe-lab-rooms\.givtaj\.workers\.dev\/v1\/play;/)
       assert.match(source, /name="room-server" content="wss:\/\/strafe-lab-rooms\.givtaj\.workers\.dev\/v1\/play"/)
+      const arena = 'https://strafe-ioquake3.givtaj.workers.dev/'
+      assert.equal(source.split(arena).length, 2, 'one opt-in link to the separate ioquake3 lobby')
+      assert.ok(source.includes(`<a class="openarena" href="${arena}" rel="noreferrer">`))
+      assert.match(source, /Play ioquake3<small>OpenArena/)
     } else if (path.endsWith('.html')) assert.match(source, /connect-src 'none'/, path)
     const refs = path.endsWith('.html') ? /(?:src|href)="([^"]+)"/g :
       /(?:from\s+|new URL\()'(\.[^']+)'/g

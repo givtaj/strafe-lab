@@ -1,6 +1,6 @@
 # Strafe Lab
 
-[**▶ Play Strafe Lab**](https://givtaj.github.io/strafe-lab/) · [**Play a friend online**](https://givtaj.github.io/strafe-lab/play.html) · [Lab guide](https://givtaj.github.io/strafe-lab/guide.html) · [Compare the games](https://givtaj.github.io/strafe-lab/learn.html)
+[**▶ Play Strafe Lab**](https://givtaj.github.io/strafe-lab/) · [**Play a friend online**](https://givtaj.github.io/strafe-lab/play.html) · [**Play ioquake3**](https://strafe-ioquake3.givtaj.workers.dev/) · [Lab guide](https://givtaj.github.io/strafe-lab/guide.html) · [Compare the games](https://givtaj.github.io/strafe-lab/learn.html)
 
 Open the course in a desktop browser with WebGL 2. No installation or sign-in required. Click to aim, move with **WASD** and jump with **Space**.
 
@@ -28,6 +28,18 @@ Recorded in Chrome with scripted controls. The edit adds timing graphics, sound 
 Press **N** for network stats, **M** for sound and **Esc** to release the mouse. **Practice with bots** runs locally in the browser. The [invite experiment](docs/architecture.md#how-do-two-computers-share-a-match) explains the server, room limits and what the numbers mean.
 
 Invite links grant access to an open seat. Share privately. Idle lobbies expire after ten minutes, empty rooms close after a short reconnect window and rooms last up to 30 minutes. Use a desktop browser with WebGL 2 and a connection that allows secure WebSockets.
+
+## Play ioquake3 online
+
+[**Open Trial by Error**](https://strafe-ioquake3.givtaj.workers.dev/) in desktop Chrome. This separate site runs the real ioquake3 engine with free OpenArena game data. Each browser downloads about 63 MB on first play. No account or installation needed.
+
+1. Click **Create invite**, then **Copy invite**. Send the entire link privately to one friend.
+2. Both click **Ready**. Keep the host tab open and in the foreground. It runs the match and the two bots, Gargoyle and Penguin.
+3. Click to aim. **WASD** moves, **Space** jumps, the wheel switches weapons and **left click** or **F** fires or respawns. Hold **Tab** for scores. **Esc** releases the mouse.
+
+First to 20 frags wins, with a 15-minute round timer. Press **F2** to watch the snapshots and relay ping. [Try the visibility experiment](docs/roadmap.md#host-ioquake3-in-a-browser) or check the [source and licenses](https://strafe-ioquake3.givtaj.workers.dev/sources.html).
+
+Invites wait up to ten minutes. Rooms allow up to 20 minutes of play, subject to shared daily limits. Closing or refreshing the host ends the game. **Practice with bots** works without a room.
 
 ## First lap
 
@@ -60,9 +72,9 @@ Compare [air steering](https://givtaj.github.io/strafe-lab/learn.html#steering),
 
 ## What's included
 
-- **Play a friend** · Two computers, two bots and a shared game server. The online maps, graphics, bots, pulse weapon and sounds are original Strafe Lab content.
+- **Play a friend** · Two computers, two bots and a shared game server. Relay, Sunwell and Updraft use original Strafe Lab maps, graphics, bots and sounds.
 - **Browser lab** · Five comparisons and six activities. A shared browser worker runs the two-tab races and the bot. If shared workers are unavailable, you can still play both courses solo with the bot. Delay, jitter and packet loss are simulated.
-- **Separate experiment** · The local version’s OpenArena lobby requires a [separately configured Mac running ioquake3](docs/roadmap.md#play-one-match-in-two-tabs). The engine, launcher, OpenArena data and retail game assets are outside this repository.
+- **ioquake3** · The [browser-hosted match](#play-ioquake3-online) and [Mac dedicated server](docs/roadmap.md#play-one-match-in-two-tabs) use OpenArena. The engine, game files and launchers stay outside this repository. Retail Quake III Arena and Tourney 4 require separate licensed data.
 - **Alpha limits** · Tested with automated input in desktop Chrome. The two-tab lessons stay on one computer. Use the invite page for internet play. Touch controls and a two-person playtest remain unverified.
 
 ## Run locally

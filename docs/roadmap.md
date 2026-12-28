@@ -4,7 +4,7 @@ Strafe Lab teaches classic FPS techniques through playable experiments. The aim 
 
 ## Where to start
 
-The [first alpha](https://github.com/givtaj/strafe-lab/releases/tag/v0.1.0-alpha.1) packages the five interactive lessons and M1–M6. Follow the [playable experiments](experiments.md) or inspect the [browser checks](architecture.md#browser-checks). M7 is a proposal. M8 documents a separate Mac setup and the remaining retail session. The engine builds and game data stay outside the distribution.
+The [first alpha](https://github.com/givtaj/strafe-lab/releases/tag/v0.1.0-alpha.1) packages the five interactive lessons and M1–M6. Follow the [playable experiments](experiments.md) or inspect the [browser checks](architecture.md#browser-checks). M7 is a proposal. M8 compares a browser-hosted match with a Mac dedicated server and tracks the remaining retail session. Engine builds and game data stay outside the lab bundle.
 
 Open the [Lab guide](https://givtaj.github.io/strafe-lab/guide.html). At 1.60 m the illustrated arches give different sightlines. Use **Compare the games** to carry the same camera offset into the full lesson. Match the widths and move to 1.80 m. Now both arches hide the marker’s centre. The experiment isolates geometry from appearance.
 
@@ -15,7 +15,7 @@ Open the [Lab guide](https://givtaj.github.io/strafe-lab/guide.html). At 1.60 m 
 | [M6](#m6--two-runners-and-a-bot) · two tabs | Race in a shared browser worker or on a local Node server. Compare prediction and interpolation at chosen delays on Sunwell and Updraft. |
 | [Online play](#play-a-friend-online) · two computers | Compare the local prediction, actual server acknowledgements and delayed opponents in an original free-for-all or race. |
 | [M7](#m7--rust-and-webassembly-optional) · optional study | The proposed Rust movement port is still open. The ioquake3 browser client has its own WebAssembly build. |
-| [M8](#play-one-match-in-two-tabs) · separate installation | A configured Mac can play a real local ioquake3 match with free OpenArena data. The [retail session](#remaining-retail-session) still needs each player’s own game data and an approved private connection. |
+| [M8](#host-ioquake3-in-a-browser) · ioquake3 | Play OpenArena with a friend online or compare it with a [local dedicated server](#play-one-match-in-two-tabs). The [retail session](#remaining-retail-session) still needs each player’s own game data and an approved private connection. |
 
 ## The four games
 
@@ -108,7 +108,21 @@ Port only the movement step to Rust. Replay M2's commands in JS, native Rust and
 
 ## Phase 4 · M8 · Play Quake III Arena
 
-**Local multiplayer and offline play passed on the test Mac.** Two Chrome tabs joined one dedicated ioquake3 server with two bots. The separate [signed macOS client](https://ioquake3.org/get-it/) and [WebAssembly client](https://github.com/ioquake/ioq3/tree/2d3151f65e23f5959020ba030d68db546b6729f5) also run offline. All three paths use a one-map set of [OpenArena data](https://packages.debian.org/trixie/openarena) and its [game modules](https://github.com/OpenArena/gamecode). Retail Quake III, Tourney 4 and a session with a friend on another machine remain open.
+**Start with OpenArena.** Play online in two browsers or use the separate Mac setup. Two Chrome tabs joined one dedicated ioquake3 server with two bots. The separate [signed macOS client](https://ioquake3.org/get-it/) and [WebAssembly client](https://github.com/ioquake/ioq3/tree/2d3151f65e23f5959020ba030d68db546b6729f5) also run offline. These clients use a one-map set of [OpenArena data](https://packages.debian.org/trixie/openarena) and its [game modules](https://github.com/OpenArena/gamecode). A human playtest on two computers and a retail Quake III session with Tourney 4 remain open.
+
+### Host ioquake3 in a browser
+
+[Open Trial by Error](https://strafe-ioquake3.givtaj.workers.dev/) on a desktop computer. Choose **Create invite** and **Copy invite**, then send the whole link privately to your friend. When both of you choose **Ready**, the host loads the map, adds Gargoyle and Penguin, then admits the guest. Keep the host tab in the foreground. [Controls and room limits](../README.md#play-ioquake3-online)
+
+The host runs a **listen server**. The first player and the server share one browser. The guest runs a second WebAssembly client. A Cloudflare relay forwards game packets between the two browsers over secure WebSockets. The host decides movement, damage, bot behavior and scores. The host has a latency advantage. The relay has no game simulation or public UDP port. The [launcher, relay and corresponding source](https://strafe-ioquake3.givtaj.workers.dev/sources.html) are separate from the Pages bundle.
+
+**Experiment** — Meet in a room and press **F2** on both computers. Compare the snapshot numbers and the two game clocks. Have your friend take a jump pad and cross to a different part of the map. Watch **Other player** change from **In snapshot** to **Absent**, then hold **Tab**. Does your friend still have a score? The [server selects entities](https://github.com/ioquake/ioq3/blob/2d3151f65e23f5959020ba030d68db546b6729f5/code/server/sv_snapshot.c) using potentially visible regions. A player behind a wall can still be in the snapshot. Repeat the walk with [Switchback’s visibility controls](experiments.md#walk-through-switchback).
+
+**Measure the trip** — Compare **Relay ping** to the in-game ping on **Tab**. The first measures a round trip from that browser to the relay, including scheduling time. The guest’s game packets also travel between the relay and the host. A nearby relay alone cannot tell you the delay to the other player. Compare this with the dedicated server below.
+
+A short interruption can reconnect to the same host. Refreshing the guest can reclaim that seat for up to 30 seconds. Refreshing the host destroys the game. A relay restart or a shared limit can also end a match. At most two rooms run at once. Across both rooms, the relay allows up to 300 socket openings, 180,000 incoming messages and three active hours per UTC day. At 100 incoming packets per second, the message allowance lasts roughly 30 minutes for one active match. Use **Practice with bots** if the rooms are busy.
+
+**What was checked** — Two isolated Chrome sessions on one Mac joined through the public relay. Both players moved, both saw the four names on **Tab**, and a third browser was refused. The guest reloaded into the running match. In one sample the guest saw **35 ms** to the relay and about **90 ms** on the scoreboard. These measurements were taken at different instants. They can change with the route, load and host frame rate.
 
 ### Play one match in two tabs
 
@@ -155,7 +169,7 @@ Use [ioquake3](https://github.com/ioquake/ioq3/blob/main/README.md#compilation-a
 
 1. **Establish a baseline.** Confirm the two players’ platforms and local copies before setup. Use matching native ioquake3 versions, first offline with two [built-in bots](https://github.com/id-Software/Quake-III-Arena/blob/master/code/game/g_bot.c). Verify mouse capture, turn response, sound, map loading and the scoreboard.
 2. **Try the preferred browser path.** The [upstream Emscripten build](https://github.com/ioquake/ioq3/blob/main/README.md#compilation-and-installation) loads local PK3s listed in its client configuration. Test each client on its own loopback origin with its own data. Compare input feel against the native baseline. A browser build alone does not establish multiplayer. [Browser transports](https://emscripten.org/docs/porting/networking.html#webrtc-and-udp) cannot speak raw UDP directly to the [native server](https://github.com/ioquake/ioq3/blob/main/code/qcommon/net_ip.c).
-3. **Check compatibility before choosing clients.** The local OpenArena test establishes the packet path for one pinned engine build. The current bridge is fixed to this Mac and its free test pack. A retail session still needs per-player local data, compatible versions and a separate approved private connection. Keep the loopback services private. Use two native ioquake3 clients if the browser path falls short on data isolation, compatibility or game feel.
+3. **Check compatibility before choosing clients.** The two OpenArena experiments use one pinned browser engine and a fixed free pack. Only the local bridge talks to the Mac dedicated server. A retail session still needs per-player local data, compatible versions and a separate approved private connection. Keep the loopback services private. Use two native ioquake3 clients if the browser path falls short on data isolation, compatibility or game feel.
 4. **Finish a private match.** With explicit approval for the connection, use a trusted LAN or an agreed private network. Keep the server off public listings and restrict access to the participants. [LAN announcement mode](https://github.com/ioquake/ioq3/blob/main/code/server/sv_main.c) alone cannot control access. No public hosting, port forwarding or asset service. Start one base-game free-for-all with at least four slots, two humans and two bots. Both players must see the same participants, play to a frag limit and agree on the final score. Record the client versions, transport and result without personal information.
 
 ## Study boundaries

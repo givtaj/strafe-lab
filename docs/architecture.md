@@ -319,6 +319,8 @@ In Sunwell, use **Jump to** for the direct links below. The **Lab guide** link o
 
 ## How do two computers share a match?
 
+Relay, Sunwell and Updraft use the game server described here. **Play ioquake3** opens a [separate browser-hosted match](roadmap.md#host-ioquake3-in-a-browser) with its own code, content, transport and room limits. Opening the picker sends no packets to that service.
+
 Open [Play a friend](https://givtaj.github.io/strafe-lab/play.html), choose a match and click **Create invite**. Click **Copy invite** and send the link to one friend. When both players choose **Ready**, the server starts a three-second countdown. **Practice with bots** runs the [same game](../online/game.js) on your own browser clock with the P2 seat empty. It opens no connection.
 
 ### What the link carries

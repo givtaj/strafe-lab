@@ -47,6 +47,15 @@ p { font-size:16px; max-width:365px; color:#cfdae1; margin:15px 0 24px }
 .primary[aria-pressed=true] { background:#29384a; color:white; border:1px solid #aeb9ca }
 .link { font-size:14px; padding:13px; margin:4px auto 0; display:block; background:none; color:#d5e0e5 }
 .link:hover { background:none }
+.openarena {
+  display:flex; align-items:center; gap:15px; padding:13px 17px; margin-top:7px;
+  background:#102134de; border:1px solid #8bdbed66; border-radius:4px;
+  font-size:17px; line-height:1.2; font-weight:700;
+}
+.openarena:hover { background:#173652; border-color:#c9f9ff }
+.openarena svg { width:29px; fill:none; stroke:#a7f3ff; stroke-width:2; flex-shrink:0 }
+.openarena small { display:block; font-size:13px; font-weight:400; margin-top:4px; color:var(--mist) }
+.openarena b { margin-left:auto; font-size:20px; color:#a7f3ff }
 #preview { position:absolute; bottom:max(10vh,60px); right:var(--edge); text-align:right; display:grid; justify-items:end; text-shadow:0 2px 6px #050e1d93; pointer-events:none }
 #number { letter-spacing:.2em }
 #preview strong { font-size:clamp(50px,7vw,125px); line-height:1.18; letter-spacing:-.07em; text-transform:uppercase; font-style:italic }
@@ -126,13 +135,14 @@ li i,#scores i { display:inline-block; width:6px; height:14px; background:var(--
   #cue { bottom:10px; font-size:11px }
   #help { bottom:134px; min-width:90vw }
 }
-@media (max-height:740px) {
+@media (max-height:815px) {
   #menu { padding-block:16px }
   header,footer { margin:0 }
   main { padding-block:15px }
   h1 { font-size:clamp(42px,4.7vw,60px) }
   p,.choices,ol { margin:12px 0 }
   .choices button { padding:10px 14px }
+  .openarena { padding:9px 14px; margin-top:0 }
   li { padding:8px 14px }
   .primary { min-height:46px }
 }
