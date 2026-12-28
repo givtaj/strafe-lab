@@ -1,5 +1,5 @@
 import { BATCH, MAX_PENDING, defaultInput, takeBatch } from './race.js'
-import { messages } from './stream.js'
+import { transport } from './transport.js'
 import { createClient, accept, predict } from './playback.js'
 
 const REQUEST_MS = 5000
@@ -16,18 +16,9 @@ function takeTicket(storageKey) {
   return null
 }
 
-async function post(path, body, signal) {
-  return fetch('/race/' + path, {
-    method: 'POST', headers: { 'Content-Type': 'application/json' },
-    body: JSON.stringify(body), signal, credentials: 'omit',
-  })
-}
-
-// Keep the return stream independent from the ordered stream of short POSTs.
-// Only one batch can be in flight. A failed POST may have reached Node, so
-// rejoin with a new command sequence instead of guessing which action ran.
+// Only one input batch can be in flight. A failed send may have reached
+// the arena, so rejoin rather than guessing which action ran.
 export function connection(link, events, world) {
-  const suffix = '?map=' + world.id
   const storageKey = 'strafe.room.' + world.id
   let resume = takeTicket(storageKey), active, retry, welcome
   function stop() {
@@ -42,15 +33,13 @@ export function connection(link, events, world) {
       controller: new AbortController(), client: null, out: [], actions: [], sending: false,
     }
     const { signal } = channel.controller
-    events.status('Connecting')
     let full = false
     const timeout = setTimeout(() => channel.controller.abort(), REQUEST_MS)
     try {
-      const response = await post('join' + suffix, { resume, link }, signal)
-      full = response.status === 409
-      if (!response.ok) return
-      for await (const packet of messages(response.body)) {
-        if (channel !== active) return
+      channel.wire = transport(world.id, signal)
+      events.status('Connecting', channel.wire.mode)
+      const code = await channel.wire.join({ resume, link }, packet => {
+        if (channel !== active || signal.aborted) return
         const now = performance.now()
         if (!channel.client) {
           clearTimeout(timeout)
@@ -61,18 +50,19 @@ export function connection(link, events, world) {
           channel.key = packet.key
           events.join(channel.client, packet.resumed)
           welcome = true
-          events.status('Live')
+          events.status('Live', channel.wire.mode)
         } else {
           accept(channel.client, packet, now)
         }
-      }
+      })
+      full = code === 409
     } catch (error) {
       if (!signal.aborted && !(error instanceof TypeError)) console.warn('Race stream interrupted. Retrying.')
     } finally {
       clearTimeout(timeout)
       if (active === channel) {
         stop()
-        events.status(full ? 'Room full' : welcome ? 'Reconnecting' : 'Server offline')
+        events.status(full ? 'Room full' : welcome ? 'Reconnecting' : 'Server offline', channel.wire?.mode)
         retry = setTimeout(connect, full ? 2200 : 1000)
       }
     }
@@ -84,11 +74,10 @@ export function connection(link, events, world) {
     if (!out.length || (out.length < BATCH && !actions.length && !tail)) return
     channel.sending = true
     const batch = takeBatch(out, client.seq, actions.shift() ?? null, link)
-    // The return stream can still be healthy when a control POST stalls.
+    // The return stream can still be healthy when sending input stalls.
     const timeout = setTimeout(() => controller.abort(), REQUEST_MS)
     try {
-      const result = await post('input' + suffix, { key, batch }, controller.signal)
-      if (!result.ok) throw Error('Input refused')
+      await channel.wire.input({ key, batch })
       channel.sending = false
       if (active === channel) flush(channel, document.hidden)
     } catch {

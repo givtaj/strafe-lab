@@ -6,13 +6,13 @@ Strafe Lab teaches classic FPS techniques through playable experiments. The aim 
 
 The [first alpha](https://github.com/givtaj/strafe-lab/releases/tag/v0.1.0-alpha.1) packages the five interactive lessons and M1–M6. Follow the [playable experiments](experiments.md) or inspect the [browser checks](architecture.md#browser-checks). M7 is a proposal. M8 documents a separate Mac setup and the remaining retail session. The engine builds and game data stay outside the distribution.
 
-Run [the local lab](../README.md#run-locally) and open the [Lab guide](http://127.0.0.1:4178/guide.html). At 1.60 m the illustrated arches give different sightlines. Use **Compare the games** to carry the same camera offset into the full lesson. Match the widths and move to 1.80 m. Now both arches hide the marker’s centre. The experiment isolates geometry from appearance.
+Open the [Lab guide](https://givtaj.github.io/strafe-lab/guide.html). At 1.60 m the illustrated arches give different sightlines. Use **Compare the games** to carry the same camera offset into the full lesson. Match the widths and move to 1.80 m. Now both arches hide the marker’s centre. The experiment isolates geometry from appearance.
 
 | How far you can go | What it establishes |
 | --- | --- |
 | [M1–M4](#phase-1--compare-and-practise-locally) · movement, collision, visibility and events | Walk the original levels and inspect each decision. The models illustrate a technique without claiming historical engine parity. |
 | [M5](#m5--client-and-server-snapshots) · one tab | Replay the inputs missing from a simulated server snapshot. |
-| [M6](#m6--two-runners-and-a-bot) · two tabs | Race on a Node server on this computer. Compare prediction and interpolation at chosen delays on Sunwell and Updraft. |
+| [M6](#m6--two-runners-and-a-bot) · two tabs | Race in a shared browser worker or on a local Node server. Compare prediction and interpolation at chosen delays on Sunwell and Updraft. |
 | [M7](#m7--rust-and-webassembly-optional) · optional study | The proposed Rust movement port is still open. The ioquake3 browser client has its own WebAssembly build. |
 | [M8](#play-one-match-in-two-tabs) · separate installation | A configured Mac can play a real local ioquake3 match with free OpenArena data. The [retail session](#remaining-retail-session) still needs each player’s own game data and an approved private connection. |
 
@@ -27,7 +27,7 @@ Run [the local lab](../README.md#run-locally) and open the [Lab guide](http://12
 
 ## Phase 1 · Compare and practise locally
 
-The [five browser lessons](http://127.0.0.1:4178/learn.html) are available after `npm run dev`. Each has a visual comparison, a playing decision, an engine explanation and a control. The diagrams isolate one effect. They use illustrative numbers and original art. None runs the named game.
+The [five browser lessons](https://givtaj.github.io/strafe-lab/learn.html) open directly. You can also [run the lab locally](../README.md#run-locally). Each has a visual comparison, a playing decision, an engine explanation and a control. The diagrams isolate one effect. They use illustrative numbers and original art. None runs the named game.
 
 1. **Sightlines.** Compare all four studies. Move the eye sideways until the marker disappears. The opening is 4 m away and the marker 12 m away. The sightline meets the wall two thirds of the camera offset from centre. Match the openings to 2.4 m and predict the shared 1.80 m cutoff.
 2. **Air steering.** Compare one fixed heading over 0.60 s. At 60° the low directional target leaves the original forward velocity unchanged. At 90° both example jumps gain speed. The lab separates a directional cap from the rate of acceleration.
@@ -37,7 +37,7 @@ The [five browser lessons](http://127.0.0.1:4178/learn.html) are available after
 
 ### M1 · Sunwell
 
-[Play the course](http://127.0.0.1:4178/) and try the [air-strafe experiment](experiments.md#try-the-movement-model). The [input-only route](../test/route.test.js) clears three gates in 666 ticks. The [walkthrough](architecture.md) explains the fixed step, camera and collision.
+[Play the course](https://givtaj.github.io/strafe-lab/) and try the [air-strafe experiment](experiments.md#try-the-movement-model). The [input-only route](../test/route.test.js) clears three gates in 666 ticks. The [walkthrough](architecture.md) explains the fixed step, camera and collision.
 
 ### M2 · Binary space partitioning
 
@@ -51,7 +51,7 @@ Make each comparison repeatable with the same input. Show the difference in the 
 
 ### M3 · Portals and visibility
 
-Implemented locally in [Switchback](http://127.0.0.1:4178/portals.html). Walk through three rooms and two short passages. Use **V** to see the bounds of hidden cells, **M** to expand the plan and **P** to isolate the portal guides. Strafe at the first doorway. B can drop out of the camera test while remaining in A’s potentially visible set (PVS).
+Implemented locally in [Switchback](https://givtaj.github.io/strafe-lab/portals.html). Walk through three rooms and two short passages. Use **V** to see the bounds of hidden cells, **M** to expand the plan and **P** to isolate the portal guides. Strafe at the first doorway. B can drop out of the camera test while remaining in A’s potentially visible set (PVS).
 
 At the bend in B, face the arrows and turn right. At 16:9 this changes the submitted triangle count from 1,632 to 4,602. **C** sends all 6,794. **X** compares both renders at the same camera. See the [experiment, expected results and limits](architecture.md#which-rooms-can-the-camera-see).
 
@@ -59,19 +59,19 @@ Compare Quake III’s build-time [portal generation](https://github.com/id-Softw
 
 ### M4 · Entities and messages
 
-Implemented locally in [Gate triggers](http://127.0.0.1:4178/?triggers). Walk the dashed route through three numbered sensors on a hurdle-free Sunwell. Toggle their translucent boxes with **T**. The map shows where your feet are. The trace distinguishes contact on each tick from the single `gate.enter` that advances the run.
+Implemented locally in [Gate triggers](https://givtaj.github.io/strafe-lab/?triggers). Walk the dashed route through three numbered sensors on a hurdle-free Sunwell. Toggle their translucent boxes with **T**. The map shows where your feet are. The trace distinguishes contact on each tick from the single `gate.enter` that advances the run.
 
 Press **F** and **L**, then hold W until the first entry pauses the simulation. The HUD moves to gate 02 at tick 291 while the light receiver still shows 01. Step with **N**, then release the lights with **L**. The [frozen-camera experiment](architecture.md#how-does-a-gate-send-a-message) checks the picture and the send and delivery ticks. A [replay](../test/gates.test.js) stops inside gate 01, backs out and completes the course with exactly three messages.
 
 In Valve’s Half-Life SDK follow a [trigger activating its targets](https://github.com/ValveSoftware/halflife/blob/master/dlls/triggers.cpp#L1060-L1120). Separately, compare a [player health update](https://github.com/ValveSoftware/halflife/blob/master/dlls/player.cpp#L3900-L3912) with its [HUD receiver](https://github.com/ValveSoftware/halflife/blob/master/cl_dll/health.cpp#L94-L106). The lab brings those two ideas together in an original local experiment. Its gate events have no network transport.
 
-Try **K** immediately in [Team round](http://127.0.0.1:4178/?triggers=round) and [Pickup race](http://127.0.0.1:4178/?triggers=race). Hold W and compare `player.out` with `move.enabled`. The waits are 1,920 and 240 ticks. Try a later elimination to find out which wait changes. These single-player models reuse the [match rules lesson](http://127.0.0.1:4178/learn.html#rounds) timings and the same controls and geometry. No other players or bots participate.
+Try **K** immediately in [Team round](https://givtaj.github.io/strafe-lab/?triggers=round) and [Pickup race](https://givtaj.github.io/strafe-lab/?triggers=race). Hold W and compare `player.out` with `move.enabled`. The waits are 1,920 and 240 ticks. Try a later elimination to find out which wait changes. These single-player models reuse the [match rules lesson](https://givtaj.github.io/strafe-lab/learn.html#rounds) timings and the same controls and geometry. No other players or bots participate.
 
 ## Phase 3 · Work through a networked match
 
 ### M5 · Client and server snapshots
 
-Implemented locally in [Client prediction](http://127.0.0.1:4178/prediction.html). Follow the [latency diagram](http://127.0.0.1:4178/learn.html#latency) with an actual strafe through Sunwell. The confirmed camera moves when a snapshot arrives. Press **P** for immediate local movement and **V** to see both. Change round-trip delay from 0 to 600 ms while moving. The plot shows snapshot age and the size of each correction.
+Implemented locally in [Client prediction](https://givtaj.github.io/strafe-lab/prediction.html). Follow the [latency diagram](https://givtaj.github.io/strafe-lab/learn.html#latency) with an actual strafe through Sunwell. The confirmed camera moves when a snapshot arrives. Press **P** for immediate local movement and **V** to see both. Change round-trip delay from 0 to 600 ms while moving. The plot shows snapshot age and the size of each correction.
 
 Press **F** and hold Shift + W at the default 200 ms round trip. Inspect snapshot 6 at tick 48 and scrub through inputs 25–48. Replay brings the predicted runner 1.60 m ahead of the snapshot with zero correction. Try **X** for an unexpected server push, **J** for return jitter and **L** for snapshot loss. [The walkthrough and repeatable checks](architecture.md#how-does-client-prediction-hide-lag) cover convergence after input stops, stale packets and recovery of a lost finish.
 
@@ -79,15 +79,15 @@ Compare [QuakeWorld’s local command prediction](https://github.com/id-Software
 
 ### M6 · Two runners and a bot
 
-[Open Two runners](http://127.0.0.1:4178/match.html) in two tabs using **Open tab 2**. This time a local Node process runs the race. Try 0 ms of added lag in one tab and 600 ms in the other. Move, stop and see how far prediction gets ahead of confirmation. **T** loops one runner’s strafe for a one-keyboard comparison. **V** shows the newest snapshot beside the playable view. **P** predicts your movement and **I** interpolates the partner and bot. **F** lets you scrub through two real updates while the server keeps running.
+[Open Two runners](https://givtaj.github.io/strafe-lab/match.html) in two tabs using **Open tab 2**. A shared worker runs the race in one browser profile. With [the local lab](../README.md#run-locally), a Node process runs the same simulation over HTTP. Try 0 ms of added lag in one tab and 600 ms in the other. Move, stop and see how far prediction gets ahead of confirmation. **T** loops one runner’s strafe for a one-keyboard comparison. **V** shows the newest snapshot beside the playable view. **P** predicts your movement and **I** interpolates the partner and bot. **F** lets you scrub through two real updates while the server keeps running.
 
 Press **G**, then **B**. Watch the orange bot replan through the arch while the violet recording repeats the shortcut. Compare travel times and replan counts. The [walkthrough](architecture.md#how-do-two-tabs-share-a-race) includes a repeatable [two-tab check](../experiments/check-match.js), simultaneous finishes, late joins and reconnection.
 
-Read Quake III’s [snapshot transitions](https://github.com/id-Software/Quake-III-Arena/blob/master/code/cgame/cg_snapshot.c#L288-L369), [entity interpolation](https://github.com/id-Software/Quake-III-Arena/blob/master/code/cgame/cg_ents.c#L657-L682) and [area routing](https://github.com/id-Software/Quake-III-Arena/blob/master/code/botlib/be_aas_route.c#L1719-L1727). Strafe Lab uses its own HTTP transport, a short playback buffer and a three-pickup route. The real game session remains a separate goal.
+Read Quake III’s [snapshot transitions](https://github.com/id-Software/Quake-III-Arena/blob/master/code/cgame/cg_snapshot.c#L288-L369), [entity interpolation](https://github.com/id-Software/Quake-III-Arena/blob/master/code/cgame/cg_ents.c#L657-L682) and [area routing](https://github.com/id-Software/Quake-III-Arena/blob/master/code/botlib/be_aas_route.c#L1719-L1727). Strafe Lab uses a short playback buffer and a three-pickup route. The real game session remains a separate goal.
 
 #### M6 experiment · Updraft
 
-[Climb Updraft](http://127.0.0.1:4178/match.html?map=updraft) for a vertical movement race on an original map. Look for cyan launch pads, a bridge over a walkable underpass and a break between two balconies. Release movement as you launch, then take a running jump across the gap. A missed jump opens a recovery route on the floor below.
+[Climb Updraft](https://givtaj.github.io/strafe-lab/match.html?map=updraft) for a vertical movement race on an original map. Look for cyan launch pads, a bridge over a walkable underpass and a break between two balconies. Release movement as you launch, then take a running jump across the gap. A missed jump opens a recovery route on the floor below.
 
 **Experiment** — Set 600 ms of added delay and press **V**. Which camera leaves the pad first? Compare your immediate Y reading with the server’s beacon count. Try steering during the 1.10 s flight. Then pause the view with **F** while the orange bot is airborne. Scrub between two updates and calculate its displayed height. [Walkthrough and check](architecture.md#how-does-a-jump-pad-predict-a-landing)
 

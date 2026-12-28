@@ -140,8 +140,8 @@ function start() {
   modes()
   lag(link.rtt)
 
-  // A local menu, focus loss or pointer unlock releases controls. The remote
-  // world and race timer belong to Node and cannot be paused by either tab.
+  // A menu, focus loss or pointer unlock releases controls. The race clock
+  // runs independently in Node or the browser worker.
   const input = bindControls(canvas, {
     enabled: () => graphics.ready && !!net?.client,
     actions, walk: true, wake: live, pause() { net?.release() }, restart, mode() {},
@@ -152,8 +152,9 @@ function start() {
     if (net.client) previous = { ...net.client.predicted }
   })
   net = connection(link, {
-    status(message) {
-      status(message)
+    status(message, mode) {
+      opts.solo = mode === 'solo'
+      status(message, mode)
       if (message !== 'Live') {
         input.stop()
         live()

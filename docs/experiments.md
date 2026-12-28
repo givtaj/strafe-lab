@@ -1,19 +1,19 @@
 # Strafe Lab experiments
 
-[Start the local server](../README.md#run-locally) and open the [Lab guide](http://127.0.0.1:4178/guide.html). The links below use the default port, 4178. If you chose another port, use **Jump to** in the running lab.
+[Play Sunwell](https://givtaj.github.io/strafe-lab/) or [choose an experiment](https://givtaj.github.io/strafe-lab/guide.html) in your browser. The links below open the hosted lab. For the [local Node version](../README.md#run-locally), use **Jump to** in the running lab.
 
 [Comparisons](#start-with-a-peek) · [Sunwell](#play-sunwell) · [Switchback](#walk-through-switchback) · [Triggers](#walk-through-a-trigger) · [Prediction](#feel-the-lag) · [Two runners](#race-in-two-tabs) · [Updraft](#climb-updraft)
 
 ## Start with a peek
 
-In [Sightlines](http://127.0.0.1:4178/learn.html#doorways), press D or drag to **1.60 m**. The first arch hides the diamond’s centre while the second still shows it. Enable **Match widths**. Both openings now hide the centre at **1.80 m**. Switch the two menus to Half-Life and Counter-Strike and repeat. Which changes come from the shape of the opening? Which ones come from the art?
+In [Sightlines](https://givtaj.github.io/strafe-lab/learn.html#doorways), press D or drag to **1.60 m**. The first arch hides the diamond’s centre while the second still shows it. Enable **Match widths**. Both openings now hide the centre at **1.80 m**. Switch the two menus to Half-Life and Counter-Strike and repeat. Which changes come from the shape of the opening? Which ones come from the art?
 
 | Lesson | Try it |
 | --- | --- |
-| [Air steering](http://127.0.0.1:4178/learn.html#steering) | Compare a 60° input with a 90° strafe. Check the landing speed and path. |
-| [Latency](http://127.0.0.1:4178/learn.html#latency) | Set a 200 ms round trip. Compare what you see to the server position and last confirmation. |
-| [Match rules](http://127.0.0.1:4178/learn.html#rounds) | Scrub forward from elimination. When can you move in a team round and in a free-for-all? |
-| [Bots and NPCs](http://127.0.0.1:4178/learn.html#agents) | Lower the ammo count. Does a competitor seek ammo before a campaign character reloads? |
+| [Air steering](https://givtaj.github.io/strafe-lab/learn.html#steering) | Compare a 60° input with a 90° strafe. Check the landing speed and path. |
+| [Latency](https://givtaj.github.io/strafe-lab/learn.html#latency) | Set a 200 ms round trip. Compare what you see to the server position and last confirmation. |
+| [Match rules](https://givtaj.github.io/strafe-lab/learn.html#rounds) | Scrub forward from elimination. When can you move in a team round and in a free-for-all? |
+| [Bots and NPCs](https://givtaj.github.io/strafe-lab/learn.html#agents) | Lower the ammo count. Does a competitor seek ammo before a campaign character reloads? |
 
 Each lesson connects a visible change to a playing decision and a primary source. The speeds, geometry, event timings and decision thresholds belong to the examples. See the [historical comparisons](roadmap.md#the-four-games) for what the sources establish.
 
@@ -56,17 +56,17 @@ Press **M** to enlarge the live plan and see your coordinates and heading. Its g
 
 ## Walk through a trigger
 
-Open [Gate triggers](http://127.0.0.1:4178/?triggers). **WASD** walks and **Shift** runs. Follow the dashes left after 01, then right after 02. This version of Sunwell leaves out both hurdles so you can walk the entire route. The solid posts stop you. The **amber grid** is a sensor you can walk through. **T** hides the grids while the sensors keep working.
+Open [Gate triggers](https://givtaj.github.io/strafe-lab/?triggers). **WASD** walks and **Shift** runs. Follow the dashes left after 01, then right after 02. This version of Sunwell leaves out both hurdles so you can walk the entire route. The solid posts stop you. The **amber grid** is a sensor you can walk through. **T** hides the grids while the sensors keep working.
 
 1. **Catch the entry.** From a fresh start press **F** to pause on entry and **L** to hold light messages. Hold **W** straight ahead, then release it when the game pauses. At **tick 291** the centre of your feet enters gate 01. One `gate.enter` message advances the HUD to 02. The lights still point to 01.
 2. **Stay inside.** Press **N** a few times. Each press advances one tick. Watch the time inside climb while the entry count stays at one. The paused readout keeps the position and tick of the original message.
 3. **Deliver it.** Press **L** again. The frame of 02 lights up on your left, even though you haven't moved again. Compare the send and delivery ticks. Press **F** to turn off automatic pauses and move to continue. Try backing through 01, then clear 02 and 03. Expect three entries in total.
 
-**Esc** pauses anywhere. **R** resets the run, messages and light queue. It keeps your grid and pause settings. Try **K** at the start of [Team round](http://127.0.0.1:4178/?triggers=round) and [Pickup race](http://127.0.0.1:4178/?triggers=race), then hold **W**. Compare the first `move.enabled` tick. These are local, single-player examples of match rules. See [the trigger experiment](architecture.md#how-does-a-gate-send-a-message) for the timing, code and tests.
+**Esc** pauses anywhere. **R** resets the run, messages and light queue. It keeps your grid and pause settings. Try **K** at the start of [Team round](https://givtaj.github.io/strafe-lab/?triggers=round) and [Pickup race](https://givtaj.github.io/strafe-lab/?triggers=race), then hold **W**. Compare the first `move.enabled` tick. These are local, single-player examples of match rules. See [the trigger experiment](architecture.md#how-does-a-gate-send-a-message) for the timing, code and tests.
 
 ## Feel the lag
 
-Open [Client prediction](http://127.0.0.1:4178/prediction.html). The client and server run locally in one tab. The panel simulates **200 ms round trip** at first. The server sends a snapshot of your movement and confirmed gates every 50 ms.
+Open [Client prediction](https://givtaj.github.io/strafe-lab/prediction.html). The client and server run locally in one tab. The panel simulates **200 ms round trip** at first. The server sends a snapshot of your movement and confirmed gates every 50 ms.
 
 1. **Strafe.** Hold A or D. The **Confirmed** camera waits for snapshots. Press **P** while moving to feel **Predicted** movement respond immediately. **V** shows both views with the same inputs. Keys **1–5** select 0, 100, 200, 400 or 600 ms round trip. Use **[** and **]** or the slider for 50 ms steps. Looking around stays local.
 2. **Rewind.** At the default settings press **R**, then **F**. Hold **Shift + W** until the game freezes 400 ms later. Release both keys. Snapshot 6 acknowledges input 24. Click **#24** under **Inspect replay**, then slide to **#48**. Watch one camera rebuild the last 24 commands while the server stays still. At the end the cameras are **1.60 m apart** and the correction is **0.00 m**.
@@ -76,17 +76,17 @@ Open [Client prediction](http://127.0.0.1:4178/prediction.html). The client and 
 
 ## Race in two tabs
 
-1. Open [Two runners](http://127.0.0.1:4178/match.html) and click **Open tab 2**. The roster should show P1, P2 and the bot. Both tabs use the same local Node process. Choose lag separately in each tab.
+1. Open [Two runners](https://givtaj.github.io/strafe-lab/match.html) and click **Open tab 2**. The roster should show P1, P2 and the bot. Use the same browser profile in both tabs. Choose lag separately in each tab.
 2. With one keyboard, press **T** in the second tab, then return to the first. The server loops the second runner’s **cyan** strafe while you move. The **orange** bot keeps picking up items. Press **T** again in the second tab to leave the drill and race manually. **WASD** walks, **Shift** runs and **Space** jumps. Click or drag to look. Follow the dashes past three gates. **R** resets your own run.
 3. Press **V**. Compare the latest received positions with your predicted movement and the interpolated runners. Strafe with A and D. Try **1**, **3** and **5** for 0, 200 and 600 ms of added round trip. **P** switches your camera between predicted and confirmed positions. **I** switches the partner and bot between smooth playback and raw snapshots. The orange line steps on arrival. The cyan line plots the position drawn. Click **Bot X** to track the other player instead.
 4. Press **F** and drag **Replay**. Inspect the pair of snapshot ticks, blend and X position. **X** switches between the two remote runners. Movement or F returns to live play. The other tab and server clock keep going. Try **J** for jitter and **L** for 20% snapshot loss. **C** cycles the buffer. Compare the increase in holds over equal runs at 50 and 150 ms.
 5. Press **G** for the violet recorded ghost and **B** to close the bot’s shortcut in both tabs. The ghost repeats the open lane. The bot chooses a pickup through the arch. Compare full outer-to-outer trips after the change. The red marking changes the bot’s route only.
 
-The room is private to this computer. The transport is real HTTP on loopback. The delay, jitter and loss controls simulate network conditions. The [M6 walkthrough](architecture.md#how-do-two-tabs-share-a-race) explains the server clock, measured acknowledgement time, reconnection and Chrome checks.
+On GitHub Pages a shared worker runs the room in your browser. **Solo worker** means your browser can run only one runner and the bot per tab. The [local lab](../README.md#run-locally) uses HTTP on loopback for two tabs. Both versions keep the race on your computer. The delay, jitter and loss controls simulate network conditions. The [M6 walkthrough](architecture.md#how-do-two-tabs-share-a-race) explains the server clock, measured acknowledgement time, reconnection and Chrome checks.
 
 ## Climb Updraft
 
-[Updraft](http://127.0.0.1:4178/match.html?map=updraft) is an original three-level movement race. Land on the three beacons in order. You can play alone with the orange bot or choose **Open tab 2** for a second runner. Each map has its own two seats.
+[Updraft](https://givtaj.github.io/strafe-lab/match.html?map=updraft) is an original three-level movement race. Land on the three beacons in order. You can play alone with the orange bot or choose **Open tab 2** for a second runner. Each map has its own two seats.
 
 1. **01 · Span** — Face straight ahead after **R**. Hold **W** to reach the cyan pad. Let go as it launches you. The first landing is 3.60 m above the floor.
 2. **02 · East** — Walk right with **D**. Release on takeoff again. Wait for the second beacon on the 7.20 m balcony.

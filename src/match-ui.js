@@ -81,6 +81,8 @@ function tip(client, opts, view, player) {
   const me = client.latest.runners[client.id], other = client.latest.runners[1-client.id]
   if (opts.inspect) return ['Inspecting the return stream',
     'Drag Replay to place the partner and bot between snapshots. Your camera stays still. F returns to the live server.']
+  if (me.drill && opts.solo) return ['Strafe drill',
+    'Your runner moves automatically. Press V to compare both views. Press T to take back control.']
   if (me.drill) return ['Your strafe drill is on',
     'The server loops your runner across the lane, even in a background tab. Watch from the other tab. Press T to race again.']
   if (me.finish) return ['Finish · ' + seconds(me.ticks),
@@ -98,6 +100,8 @@ function tip(client, opts, view, player) {
     'Try a 50 ms buffer and watch the hold count. Increase it to 150 ms. Smoother motion costs extra delay.']
   if (opts.split) return ['One race, two views',
     'Compare the raw snapshot with your predicted movement and the smoothed runners. Press F to inspect a pair of updates.']
+  if (opts.solo) return ['One tab and a bot',
+    'This browser is running a solo room. Move with WASD. Press V to compare views or I to toggle bot smoothing.']
   if (!other) return ['One keyboard, two tabs',
     'Open tab 2 and press T there. Come back to watch its cyan runner. Use WASD to move and drag to look.']
   if (other.drill) return ['Track the cyan runner',
@@ -108,8 +112,13 @@ function tip(client, opts, view, player) {
     'P predicts your inputs. I smooths the other runners. Try changing the lag here and watching from the other tab.']
 }
 
-export function status(message) {
+export function status(message, mode) {
   const live = message === 'Live'
+  if (mode !== 'node') {
+    set('room-name',mode === 'solo' ? 'Solo worker · one tab' : 'Shared worker · two tabs')
+    byId('rejoin').title = 'Reconnect to the browser worker'
+    byId('peer').hidden = mode === 'solo'
+  }
   document.body.classList.toggle('online',live)
   byId('waiting').hidden = live
   byId('retry').hidden = message === 'Connecting'
@@ -117,7 +126,8 @@ export function status(message) {
   set('notice',message)
   if (!live) set('explain',message === 'Room full' ?
     'Both places are in use. Switch to a connected tab or close one. Its place is held for eight seconds. Retrying automatically.' :
-    'Waiting for the local server. Run npm run dev in Strafe Lab. This tab will reconnect automatically.')
+    mode === 'node' ? 'Waiting for the local server. Run npm run dev in Strafe Lab. This tab will reconnect automatically.' :
+    'Connecting to the arena in this browser. If it stays offline, allow browser workers or try another desktop browser.')
 }
 
 export function matchUI() {
@@ -136,8 +146,9 @@ export function matchUI() {
     set('their-time',result(other,world))
     set('your-lag',ms(me.rtt))
     set('their-lag',other ? ms(other.rtt) : '—')
-    byId('open').hidden = !!other
-    byId('count').hidden = !other
+    byId('open').hidden = opts.solo || !!other
+    byId('count').hidden = !opts.solo && !other
+    set('count',opts.solo ? '1 / 1 + Bot' : '2 / 2 + Bot')
     const next = gates[me.passed]
     set('gate',me.drill ? 'Strafe drill' : !next ? 'Finish' :
       next.name ? '0' + (me.passed+1) + ' · ' + next.name : 'Gate 0' + (me.passed+1))

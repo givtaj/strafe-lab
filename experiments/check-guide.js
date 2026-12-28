@@ -1,16 +1,22 @@
-// Run from the Lab guide on an otherwise unused local lab server. This
-// check follows the same links as a player and leaves the Mac launcher alone.
+// In a fresh browser session, follow the same links as a player on Pages
+// or loopback. Never follow the link to the Mac launcher.
 async function checkGuide(page) {
   const url = new URL(page.url())
-  if (url.hostname !== '127.0.0.1' || url.pathname !== '/guide.html') {
-    throw Error('Open the loopback Lab guide first')
+  const site = url.pathname === '/strafe-lab/guide.html'
+  const local = url.hostname === '127.0.0.1'
+  const allowed = site && (local || url.origin === 'https://givtaj.github.io')
+  if (!allowed && !(local && url.pathname === '/guide.html')) {
+    throw Error('Open the Strafe Lab guide on Pages or loopback first')
   }
+  const base = new URL('./', url)
   const check = (ok, message) => { if (!ok) throw Error(message) }
   const errors = [], external = []
   page.on('pageerror', e => errors.push(e.message))
   page.on('request', request => {
     const target = new URL(request.url())
-    if (target.protocol !== 'data:' && target.origin !== url.origin) external.push(target.origin)
+    if (target.protocol === 'data:') return
+    if (target.origin !== url.origin || !target.pathname.startsWith(base.pathname)) external.push(target.origin)
+    if (site && request.method() !== 'GET') errors.push('Unexpected request on static site')
   })
   const key = page.keyboard
   const states = () => page.locator('.caption span').allTextContents()
@@ -51,15 +57,18 @@ async function checkGuide(page) {
   const paths = ['/', '/portals.html', '/?triggers', '/prediction.html', '/match.html', '/match.html?map=updraft']
   for (const [i,path] of paths.entries()) {
     await page.locator('.experiment').nth(i).click()
-    check(page.url() === url.origin + path, 'Wrong destination for ' + path)
+    check(page.url() === new URL('.' + path, base).href, 'Wrong destination for ' + path)
     if (path.startsWith('/match')) {
       await page.waitForFunction(() => document.getElementById('status').textContent === 'Live', null, {timeout: 5000})
+      const room = await page.locator('#room-name').textContent()
+      check(room.includes('worker') === site, 'Wrong race host on ' + path)
     }
     check(await page.locator('#error').isHidden(), 'Error on ' + path)
     await guide.click()
     await page.locator('#offset').waitFor()
   }
-  check(await page.locator('aside a').getAttribute('href') === 'http://127.0.0.1:41790/', 'Lobby link')
+  const expected = site ? 'https://github.com/givtaj/strafe-lab#run-locally' : 'http://127.0.0.1:41790/'
+  check(await page.locator('aside a').getAttribute('href') === expected, 'Guide footer link')
   await page.locator('.play').click()
   const menu = page.locator('summary')
   await menu.focus()

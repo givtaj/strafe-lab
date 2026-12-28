@@ -2,7 +2,7 @@
 
 The [Lab guide](../guide.html) and [lesson viewer](../src/learn.js) draw the same [doorway models](../src/doorways.js). The guide passes only the camera offset into the first comparison. Visiting the guide opens no player seat and makes no request to a game launcher.
 
-[Sunwell](../src/main.js), [Switchback](../src/portals.js) and [Client prediction](../src/network.js) share a browser clock, input, movement, collision and WebGL helpers. [Two runners](../src/match.js) adds a separate clock in Node. Each lesson owns its own instruments. The [OpenArena setup](roadmap.md#play-one-match-in-two-tabs) runs separately from this code.
+[Sunwell](../src/main.js), [Switchback](../src/portals.js) and [Client prediction](../src/network.js) share a browser clock, input, movement, collision and WebGL helpers. [Two runners](../src/match.js) adds a separate clock in a browser worker on GitHub Pages or in Node on loopback. Each lesson owns its own instruments. The [OpenArena setup](roadmap.md#play-one-match-in-two-tabs) runs separately from this code.
 
 ## Command and clock
 
@@ -10,7 +10,7 @@ The [Lab guide](../guide.html) and [lesson viewer](../src/learn.js) draw the sam
 
 Pressing Command (Meta) also clears held controls. A shortcut can consume the movement key’s release event. Let go and press the movement key again to continue. Try holding D from spawn and tapping Command. The runner should coast to a stop before the wall.
 
-A lost WebGL context releases the mouse and suspends the local view. The [graphics recovery handler](../src/loop.js) rebuilds the scene before accepting fresh controls. A solo run stays paused. The Node race continues to simulate both seats while the affected browser stops sampling. Already accepted commands and momentum can still move a runner. Reconnecting also clears held input.
+A lost WebGL context releases the mouse and suspends the local view. The [graphics recovery handler](../src/loop.js) rebuilds the scene before accepting fresh controls. A solo run stays paused. The race continues to simulate both seats while the affected browser stops sampling. Already accepted commands and momentum can still move a runner. Reconnecting also clears held input.
 
 [The shared loop](../src/loop.js) accumulates seconds between animation frames. [The simulation](../src/simulation.js) consumes whole 1/120 s intervals, taking a fresh command on each tick. A frame contributes at most 100 ms to bound catch-up work. The remainder blends the last two player positions for the camera. Mouse orientation goes straight to the next frame. A paused redraw uses the last rendered position, even on a doorway threshold.
 
@@ -194,17 +194,33 @@ In one Chrome run at a 934 × 720 drawing buffer, replaying 24 inputs changed 26
 
 ## How do two tabs share a race?
 
-Open [Two runners](http://127.0.0.1:4178/match.html), then **Open tab 2**. Set **1** in the first tab and **5** in the second. Both see the same course, gates, pickups and runners. The lag setting belongs to the tab. Try a short sprint in the second tab. The predicted camera moves immediately while **Latest** waits for input to reach Node and a snapshot to come back. Stop moving and compare your final X and Z with the other tab’s reading for you.
+Open [Two runners on Pages](https://givtaj.github.io/strafe-lab/match.html) or the [local Node version](http://127.0.0.1:4178/match.html), then **Open tab 2**. Set **1** in the first tab and **5** in the second. Both see the same course, gates, pickups and runners. The lag setting belongs to the tab. Try a short sprint in the second tab. The predicted camera moves immediately while **Latest** waits for input to reach the arena and a snapshot to come back. Stop moving and compare your final X and Z with the other tab’s reading for you.
 
 On one keyboard, press **T** in one tab and play in the other. The server moves that runner side to side until the owner presses T or R. The roster labels this **Strafe drill** and excludes it from race results. For a human input experiment, leave the drill off. The two players and bot collide with the [walkable course](../src/course.js) and pass through one another.
 
-### Follow one input
+### What runs on GitHub Pages?
+
+Pages serves static files. In [Two runners](https://givtaj.github.io/strafe-lab/match.html) and [Updraft](https://givtaj.github.io/strafe-lab/match.html?map=updraft), the server role moves to a [shared browser worker](../pages/worker.js). Tabs in the same browser profile can join the same map. A [message port](../pages/ports.js) carries each tab’s commands and snapshots. The [room](../server/room.js), 120 Hz movement, 20 Hz snapshots and bot are the same as in Node. The browser sends no race inputs to GitHub or localhost.
+
+Try **5** in one tab and **1** in the other. Sprint and brake. The first tab's predicted position leads its last snapshot, then the gap closes. Both tabs should agree on the final position. **Ack in** includes worker scheduling and simulated delay. It cannot tell you the ping to another player over the internet.
+
+Keep a second tab connected to try a reload within the eight-second seat reservation. Closing all tabs can discard the worker and its race. Browsers can throttle background work. If shared workers are unavailable, **Solo worker** runs a dedicated room with the bot in each tab. Use [the local server](../README.md#run-locally) to study HTTP and a stalled request.
+
+#### Reproduce the site
+
+Run `npm run build:pages` from a clean checkout with Node 20+. The [builder](../pages/build.js) writes only the browser files, worker modules, MIT license and a `.nojekyll` marker to `output/pages/strafe-lab/`. Use `npm run build:pages -- <empty-directory>` to choose another destination. Serve the parent folder with a static HTTP server on loopback and open `/strafe-lab/`. Check that **Jump to** stays under that path, that both race tabs show **Shared worker** and that no requests go to `/race/` or the Mac launcher.
+
+To repeat the hosted smoke test, open [the published guide](https://givtaj.github.io/strafe-lab/guide.html) in a fresh Playwright CLI session. Run [check-guide.js](../experiments/check-guide.js) as in the [browser checks](#browser-checks). It exercises all five comparisons and six activities, verifies the race host and checks for requests outside the project path.
+
+The root of `gh-pages` holds the reviewed site. The build command only writes local files. Changes on `main` reach the live site when a fresh build is published to `gh-pages` with explicit approval.
+
+### Follow one input on loopback
 
 1. The [browser](../src/match.js) samples input at 120 Hz, numbers it and predicts one movement step. The [connection](../src/connection.js) normally batches four commands per HTTP POST with one request in flight. A batch carries up to 12. A single slow frame can leave up to three more for the next POST. If 16 or more accumulate behind a stalled request, the tab sends the newest four and declares how many older commands it retired. The tab sends controls, never positions, lap times or gate results.
 2. The [server](../server/app.js) listens on loopback. A same-origin POST to `/race/join` opens a streaming response with an initial state, then one JSON object per line. Separate POSTs to `/race/input` carry the controls. An HTTP success accepts a batch into a queue. Only a snapshot reports the command sequence the server has reached.
 3. The [arena](../server/arena.js) checks the sequence, [control bounds](../src/race.js) and a budget of one command per elapsed tick with up to 24 saved. It adds half the selected round trip on the way in, with two ticks of initial scheduling margin. Each server tick consumes at most one command per seat. An empty queue gives neutral input, so friction and gravity still work. Ordinary batches that arrive together keep their order, including a one-tick jump. Lowering the delay or explicitly retiring input after a stall can supersede a delayed tail. **Inputs skipped** includes both retired unsent commands and these superseded commands. The next acknowledgement can jump. There are no extra movement steps to catch up.
-4. The first movement or jump starts that runner’s clock. Only Node scores the three ordered gates and fixes the finish tick. The clock keeps running through focus loss and inspection. The [fixed-step accumulator](../src/simulation.js) accepts at most 100 ms of elapsed time per update, so a long process stall can lose simulated time. R resets one seat. R, T and B are lab controls applied when their batch arrives, outside the artificial movement delay.
-5. Every six ticks (20 Hz), Node captures both runners and the bot. Each receiver gets its own return queue with the other half of the chosen delay. **J** varies this leg by up to 50 ms, clamped at zero. **L** omits every fifth snapshot. A newer snapshot can arrive first. The client counts and rejects stale ones. The HTTP stream itself remains ordered. The simulation changes which snapshots enter it and when.
+4. The first movement or jump starts that runner’s clock. The arena scores the three ordered gates and fixes the finish tick. The clock keeps running through focus loss and inspection. The [fixed-step accumulator](../src/simulation.js) accepts at most 100 ms of elapsed time per update, so a long process stall can lose simulated time. R resets one seat. R, T and B are lab controls applied when their batch arrives, outside the artificial movement delay.
+5. Every six ticks (20 Hz), the arena captures both runners and the bot. Each receiver gets its own return queue with the other half of the chosen delay. **J** varies this leg by up to 50 ms, clamped at zero. **L** omits every fifth snapshot. A newer snapshot can arrive first. The client counts and rejects stale ones. The HTTP stream itself remains ordered. The simulation changes which snapshots enter it and when.
 6. [Prediction](../src/playback.js) replaces local state with the last acknowledged pose and replays the remaining inputs. **P** switches the camera without interrupting prediction. **Gap** is the distance between predicted and acknowledged feet. **Correction** measures how far the newest replay moved the prediction. A large gap with zero correction is possible. Look direction stays local.
 
 **Ack in** measures from sampling the last acknowledged command to receiving its snapshot on the same browser clock. It includes batching, HTTP, scheduling and both artificial delays. In one Chrome sprint with 600 ms added, the readout showed 644 ms and a 2.25 m gap. After braking the gap reached 0.00 m and both tabs showed Z = 6.65 m. These are sample observations. Even the 0 ms preset has real transport and scheduling time. This loopback test measures neither internet latency nor UDP behaviour.
@@ -225,7 +241,7 @@ Use **C** to cycle buffer sizes while moving and **X** to switch the graph betwe
 
 ### What the loopback server accepts
 
-The [entry point](../server.js) binds to IPv4 loopback. `PORT=0` lets the OS choose an unused port. [The HTTP server](../server/app.js) accepts the matching `127.0.0.1` or `localhost` host and port. Its file list covers only the HTML, CSS and browser modules. When you add a module, update that list and run the [transport tests](../test/transport.test.js). The tests follow links and imports from every entry point.
+The [entry point](../server.js) binds to IPv4 loopback. `PORT=0` lets the OS choose an unused port. [The HTTP server](../server/app.js) accepts the matching `127.0.0.1` or `localhost` host and port. Its [file list](../server/assets.js) covers only the HTML, CSS and browser modules. When you add a module, update that list and run the [transport tests](../test/transport.test.js). The tests follow links and imports from every entry point.
 
 The lab allows top-level navigation and restricts subresource requests using [Fetch Metadata](https://www.w3.org/TR/fetch-metadata/). Its [content security policy](https://www.w3.org/TR/CSP3/) keeps scripts, styles and connections on the lab origin and disables framing. Both race POST routes require a matching Origin, a known map and a JSON object of at most 8 KiB. These checks cover browser use on a trusted computer. They do not authenticate local processes or make the service suitable for LAN or internet hosting.
 
@@ -235,9 +251,9 @@ The [stream reader](../src/stream.js) accepts at most 16 KiB per newline-delimit
 
 Each [map](../src/race.js) has its own two seats, bot and simulation clock. The join and input URLs select the same room with `?map=sunwell` (the default) or `?map=updraft`. The client checks the map ID in snapshots before replaying movement. Closing a stream drops pending traffic and reserves the place for eight simulated seconds. A racing runner coasts and its timer keeps going. A disconnected drill holds its phase until the player returns.
 
-On departure, the tab saves a map-specific resume ticket if session storage is available. Reload or switch back within the grace period to reclaim your seat. The tab removes the saved ticket when it opens that map. The **Live ↻** button reconnects in place. Node rotates the private keys and the client starts a fresh input history. A third tab waits and retries. After both seats expire, or after a server restart, that room starts fresh.
+On departure, the tab saves a map-specific resume ticket if session storage is available. Reload or switch back within the grace period to reclaim your seat. The tab removes the saved ticket when it opens that map. The **Live ↻** button reconnects in place. The room rotates the private keys and the client starts a fresh input history. A third tab waits and retries. After both seats expire, or after a server restart, that room starts fresh.
 
-Run `npm test` for the [deterministic arena](../test/arena.test.js) and [loopback transport](../test/transport.test.js) checks. The same 666-tick input trace finishes both runners on the same server tick at each of 13 equal lag settings, including jitter and loss. Browsers running on separate clocks can produce different lap times.
+Run `npm test` for the [deterministic arena](../test/arena.test.js), [loopback transport](../test/transport.test.js) and [Pages build and port](../test/pages.test.js) checks. The same 666-tick input trace finishes both runners on the same server tick at each of 13 equal lag settings, including jitter and loss. Browsers running on separate clocks can produce different lap times.
 
 For the optional [Chrome check](../experiments/check-match.js), start with an unused room. Close other match tabs and let their seats expire, or start a separate `PORT=4180 npm run dev` and change the address below. This check uses both seats.
 
@@ -249,7 +265,7 @@ playwright-cli --session strafe-match close
 
 ## How does a jump pad predict a landing?
 
-Open [Updraft](http://127.0.0.1:4178/match.html?map=updraft) and press **5**, then **V**. Walk forward onto the first disk and release **W** on launch. Watch the two **Y** readings. Your predicted camera goes up while the last snapshot still shows the approach. **Awaiting server** marks a predicted landing inside the next beacon. Only Node can advance the count. At rest on the span, check **Y 3.60 m** in both views, **Gap 0.00 m** and **1/3 beacons**. Try again with **P** off to feel the wait.
+Open [Updraft](http://127.0.0.1:4178/match.html?map=updraft) and press **5**, then **V**. Walk forward onto the first disk and release **W** on launch. Watch the two **Y** readings. Your predicted camera goes up while the last snapshot still shows the approach. **Awaiting server** marks a predicted landing inside the next beacon. Only the arena can advance the count. At rest on the span, check **Y 3.60 m** in both views, **Gap 0.00 m** and **1/3 beacons**. Try again with **P** off to feel the wait.
 
 The [level](../src/course.js) defines five cyan disks, three landing zones and solid decks. The [movement step](../src/movement.js) checks the grounded foot point after collision. Standing on a disk sets velocity once. Both prediction and the server apply the same rule, including during replay. The beacon also requires ground contact at its own height. Flying over it or running directly underneath it cannot score. The bot uses the same collision and launch code.
 
