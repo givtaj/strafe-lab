@@ -10,7 +10,7 @@
   <title>Play a friend · Strafe Lab</title>
   <link rel="icon" href="data:,">
   <link rel="stylesheet" href="play.css">
-  <script type="module" src="src/play.js"></script>
+  <script type="module" src="src/play.js?v=2"></script>
 </head>
 <body>
   <canvas id="world" tabindex="-1" aria-label="First-person arena"></canvas>
@@ -23,7 +23,9 @@
       <a class="back" href="guide.html">Lab guide ↗</a>
     </header>
     <main>
-      <section id="choose">
+      <p id="loading" role="status">Loading the arena…</p>
+      <noscript>Enable JavaScript to play Strafe Lab.</noscript>
+      <section id="choose" hidden>
         <div class="eyebrow"><i></i> Online multiplayer</div>
         <h1>Play a friend<span>.</span></h1>
         <p>Two players and two bots. Share one link to play from different computers.</p>

@@ -299,8 +299,12 @@ function start() {
   })
   el('retry').addEventListener('click',() => socket.retry())
   el('mute').addEventListener('click',mute)
+  // On a cold load, the HTML can arrive well before the module graph.
+  // Only offer the controls once every listener and the renderer are ready.
+  el('loading')?.remove()
   const key = location.hash.slice(1)
   if (key) isInvite(key) ? connect(key) : notice('invalid')
+  else el('choose').hidden = false
 }
 
 try { start() }
